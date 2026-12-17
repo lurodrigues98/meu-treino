@@ -823,6 +823,7 @@ idb(loadPh);
 <div id="gate"></div>
 <script>
 /* ===== Roteiro do dia, treino gerado pelo perfil e progressão de carga ===== */
+function obj(P,x){var o=P&&P.objetivo;return Array.isArray(o)?o.indexOf(x)>=0:o===x}
 function PROF(){return !!(S.profile&&S.profile.done)}
 var RT_EXPF={"Iniciante":.55,"Intermediária":1,"Avançada":1.4};
 var RT_LV={"Iniciante":0,"Intermediária":1,"Avançada":2};
@@ -902,7 +903,7 @@ function rtMsg(e,fb){var p=S.prog[e.n]||{};if(fb==="dor"&&p.blk)return"Dor em 2 
 var nx=e.u==="corpo"?(p.r||e.a)+" repetições":e.u==="seg"?(p.l||e.a)+" segundos":(p.l!=null?p.l:e.l)+" kg";
 if(fb==="facil"&&S.profile.exp==="Iniciante"&&rtW()<=2)return"Muito bem. Nas duas primeiras semanas mantemos a carga para aprender o movimento: próxima vez "+nx+".";
 return(fb==="facil"?"Vamos aumentar: ":fb==="ideal"?"Carga no ponto certo. Próxima vez: ":fb==="dificil"?"Continuar na mesma. Próxima vez: ":"Vamos reduzir um pouco. Próxima vez: ")+nx+"."}
-function rtMin(P,kind,leve){var m=kind==="inf"?15:kind==="sup"?20:kind==="full"?15:kind==="jogo"?15:30;if(P.objetivo==="Perder gordura"||P.objetivo==="Saúde e disposição")m+=5;if(leve)m=Math.min(m,10);return m}
+function rtMin(P,kind,leve){var m=kind==="inf"?15:kind==="sup"?20:kind==="full"?15:kind==="jogo"?15:30;if(obj(P,"Perder gordura")||obj(P,"Saúde e disposição"))m+=5;if(leve)m=Math.min(m,10);return m}
 function rtCardio(P,onde,modo,min){var nv=P.nivel||"Levemente ativa",W={"Sedentária":4.5,"Levemente ativa":5,"Moderadamente ativa":5.5,"Muito ativa":6,"Atleta":6},R={"Sedentária":6,"Levemente ativa":6.5,"Moderadamente ativa":7,"Muito ativa":8,"Atleta":9};var sp=W[nv]||5,rn=R[nv]||6.5,inc=nv==="Sedentária"?3:5,km=function(v,m){return(v*m/60).toFixed(1).replace(".",",")},warn=((P.dores||[]).indexOf("Joelho")>=0&&modo==="Correr")?" Você marcou dor no joelho: se incomodar, troque por caminhada ou bicicleta.":"";
 if(onde==="Esteira"&&modo==="Caminhar")return{t:"Esteira · caminhada rápida · "+min+" min",x:"Velocidade de "+String(sp).replace(".",",")+" km/h com inclinação de "+inc+"%. Você deve conseguir conversar. Se cansar demais, baixe 0,5 km/h."};
 if(onde==="Esteira")return{t:"Esteira · trote leve · "+min+" min",x:"Aqueça 2 min a "+String(sp).replace(".",",")+" km/h. Depois "+String(rn).replace(".",",")+" km/h, inclinação de 1%, por "+Math.max(2,min-4)+" min. Termine 2 min a "+String(sp-.5).replace(".",",")+" km/h. Ritmo em que dá para falar frases curtas."+warn};
@@ -931,8 +932,8 @@ if(e.u!=="corpo"&&e.u!=="seg")b2+='<div class="row" style="margin:4px 0"><input 
 b2+=open?'<p class="mu" style="margin:6px 0 2px"><b>Como foi?</b></p>'+chips("fb"+i,["Fácil · sobraram 4 ou mais","Ideal · sobraram 2 ou 3","Difícil · sobrou 0 ou 1","Não consegui terminar","Senti dor"],"" ):'<button class="btn" data-rt="exd" data-a="'+i+'" style="margin:4px 0;background:transparent;color:var(--ac);border:1px solid var(--ac);padding:10px;font-size:15px">Terminei este exercício</button>'}
 b2+='<a href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.n+" como fazer exercício")+'" target="_blank" rel="noopener" style="font-size:13px">Como fazer · ver no YouTube</a></div>'});
 b2+='<button class="btn" data-rt="tok">'+(Object.keys(R.fb||{}).length>=pl.length?"Concluir treino principal":"Seguir para o cardio")+'</button>'}
-var cmin=rtMin(P,k,leve),cx=rtCardio(P,R.onde,R.modo,cmin),sug=(P.objetivo==="Perder gordura"||P.objetivo==="Saúde e disposição");
-var b3='<div style="background:var(--ac2);border-radius:12px;padding:10px 12px;font-size:14px">'+(sug?'Seu objetivo é '+esc(String(P.objetivo).toLowerCase())+', então eu sugiro fazer.':'Opcional. Ajuda o coração e a recuperação.')+(k==="inf"?' Hoje o treino de pernas foi forte, então o cardio fica leve.':'')+'</div><label style="margin-top:8px">Onde você vai fazer?</label>'+chips("onde",["Esteira","Bicicleta","Ar livre / praça","Elíptico"],R.onde)+((R.onde==="Bicicleta"||R.onde==="Elíptico")?"":'<label>Caminhar ou correr?</label>'+chips("modo",["Caminhar","Correr"],R.modo))+'<div style="border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:6px"><b>'+esc(cx.t)+'</b><p class="mu" style="margin:4px 0 0">'+esc(cx.x)+'</p></div><button class="btn" data-rt="cok">Fiz o cardio</button><p class="mu" style="text-align:center;margin:10px 0 0;cursor:pointer" data-rt="skip" data-a="3">Hoje não</p>';
+var cmin=rtMin(P,k,leve),cx=rtCardio(P,R.onde,R.modo,cmin),sug=(obj(P,"Perder gordura")||obj(P,"Saúde e disposição"));
+var b3='<div style="background:var(--ac2);border-radius:12px;padding:10px 12px;font-size:14px">'+(sug?'Seu objetivo é '+esc([].concat(P.objetivo).join(", ").toLowerCase())+', então eu sugiro fazer.':'Opcional. Ajuda o coração e a recuperação.')+(k==="inf"?' Hoje o treino de pernas foi forte, então o cardio fica leve.':'')+'</div><label style="margin-top:8px">Onde você vai fazer?</label>'+chips("onde",["Esteira","Bicicleta","Ar livre / praça","Elíptico"],R.onde)+((R.onde==="Bicicleta"||R.onde==="Elíptico")?"":'<label>Caminhar ou correr?</label>'+chips("modo",["Caminhar","Correr"],R.modo))+'<div style="border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:6px"><b>'+esc(cx.t)+'</b><p class="mu" style="margin:4px 0 0">'+esc(cx.x)+'</p></div><button class="btn" data-rt="cok">Fiz o cardio</button><p class="mu" style="text-align:center;margin:10px 0 0;cursor:pointer" data-rt="skip" data-a="3">Hoje não</p>';
 var st=RT_STR[k]||RT_STR.full,b4='<p class="mu" style="margin:0 0 6px">5 minutos, sem dor. Respire fundo e não force.</p>'+st.map(function(x){return'<div style="border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin-top:6px">'+esc(x)+'</div>'}).join("")+'<button class="btn" data-rt="aok">Concluí o alongamento</button><p class="mu" style="text-align:center;margin:10px 0 0;cursor:pointer" data-rt="skip" data-a="4">Pular</p>';
 var b5='<label>Como foi o esforço?</label>'+chips("esf",["1–3 leve","4–6 moderado","7–8 forte","9–10 máximo"],R.esf)+'<label>Água até agora</label>'+glasses()+'<div style="background:var(--ac2);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:6px"><b>Recuperação:</b> hoje durma de 7 a 8 h. É quando o corpo se recupera.</div>'+(R.fim?'<p style="color:var(--ac);font-weight:700">Treino salvo.</p>':'')+'<button class="btn" data-rt="fim">'+(R.fim?"Salvar de novo":"Salvar treino")+'</button>';
 var tt=k==="rest"?"Descanso ativo":k==="jogo"?"Dia de jogo":(RT_KN[k]||"Treino");
@@ -1018,7 +1019,7 @@ var STEPS=[
 {t:"Vamos te conhecer",f:[
  {k:"nome",l:"Nome",ty:"text"},
  {k:"sexo",l:"Sexo",ty:"one",o:["Feminino","Masculino","Prefiro não informar"]},
- {k:"idade",l:"Idade (anos)",ty:"num"},{k:"altura",l:"Altura (cm)",ty:"num"},{k:"peso",l:"Peso (kg)",ty:"num"},
+ {k:"idade",l:"Idade (anos)",ty:"num"},{k:"altura",l:"Altura (ex.: 1,63)",ty:"num"},{k:"peso",l:"Peso (kg)",ty:"num"},
  {k:"gf",l:"Percentual de gordura (opcional)",ty:"num",h:"Se você fez exame ou bioimpedância, informe. Se não sabe, deixe em branco."}]},
 {t:"Profissão e rotina",f:[
  {k:"trabalho",l:"Seu trabalho é",ty:"one",o:["Sentada","Em pé","Em movimento","Esforço físico","Em casa"]},
@@ -1033,8 +1034,9 @@ var STEPS=[
  {k:"aparelhos",l:"Aparelhos que você usa",ty:"multi",o:["Apple Watch","Garmin","Smartband","Cinta cardíaca","GPS / app no celular","Nenhum"]},
  {k:"monit",l:"O que você acompanha",ty:"multi",o:["Sono","Frequência cardíaca","Calorias","Distância","Passos","Treinos"],s:function(P){return any(P,"aparelhos")},h:"Sem aparelho? Tudo bem: o app estima pelo que você registrar."}]},
 {t:"Onde você treina",f:[
- {k:"local",l:"Local",ty:"multi",o:["Academia","Casa","CrossFit","Estúdio especializado","Ar livre / praça"]},
- {k:"equip",l:"Equipamentos que você tem",ty:"multi",o:["Bicicleta ergométrica","Elástico","Halteres","Kettlebell","Barra fixa","Step","Corda de pular","Mini cama elástica","Bola suíça","Esteira","Outro","Nenhum"]},
+ {k:"local",l:"Local",ty:"multi",o:["Academia","Casa","CrossFit","Estúdio especializado","Ar livre / praça","Outro"]},
+ {k:"localOutro",l:"Qual outro local? (escreva)",ty:"text",s:function(P){return has(P,"local","Outro")}},
+ {k:"equip",l:"Equipamentos que você tem (em casa, no estúdio ou nesse outro local)",s:function(P){return has(P,"local","Casa")||has(P,"local","Estúdio especializado")||has(P,"local","Outro")},ty:"multi",o:["Bicicleta ergométrica","Elástico","Halteres","Kettlebell","Barra fixa","Step","Corda de pular","Mini cama elástica","Bola suíça","Esteira","Outro","Nenhum"]},
  {k:"equipOutro",l:"Qual outro equipamento? (escreva)",ty:"text",s:function(P){return has(P,"equip","Outro")}},
  {k:"dias",l:"Dias de treino por semana",ty:"one",o:["1","2","3","4","5","6","7"]},
  {k:"exp",l:"Experiência com treino",ty:"one",o:["Iniciante","Intermediária","Avançada"]},
@@ -1060,19 +1062,21 @@ var STEPS=[
  {k:"energia",l:"Energia no dia a dia",ty:"one",o:["Baixa","Média","Alta"]},
  {k:"ciclo",l:"Ciclo menstrual (opcional)",ty:"one",o:["Regular","Irregular","Uso contraceptivo","Menopausa","Prefiro não informar"],s:function(P){return P.sexo!=="Masculino"},h:"Só serve para ajustar a expectativa de energia. Ninguém vê, nem a administradora."}]},
 {t:"Objetivo e alimentação",f:[
- {k:"objetivo",l:"Objetivo",ty:"one",o:["Perder gordura","Ganhar massa","Recomposição","Saúde e disposição","Desempenho no esporte"]},
+ {k:"objetivo",l:"Objetivos (pode marcar mais de um)",ty:"multi",o:["Perder gordura","Ganhar massa","Recomposição","Saúde e disposição","Desempenho no esporte"]},
  {k:"refeicoes",l:"Refeições por dia",ty:"one",o:["3","4","5","6"]},
  {k:"restricoes",l:"Restrições alimentares",ty:"multi",o:["Sem lactose","Sem glúten","Vegetariana","Vegana","Alergia","Outra","Nenhuma"]},
  {k:"naoCome",l:"Alimentos que não come ou não gosta (escreva)",ty:"text"},
  {k:"cozinha",l:"Tempo para cozinhar",ty:"one",o:["Pouco","Médio","Gosto de cozinhar"]}]}
 ];
 var OB=null;
+function obj(P,x){var o=P&&P.objetivo;return Array.isArray(o)?o.indexOf(x)>=0:o===x}
+function alt(v){var n=num(v);return n>0&&n<3?Math.round(n*100):n}
 function num(v){var n=parseFloat(String(v==null?"":v).replace(",","."));return isNaN(n)?0:n}
 function obHtml(){var st=STEPS[OB.i],P=OB.P,n=STEPS.length,h='<div class="bar"><i style="width:'+Math.round((OB.i+1)/n*100)+'%"></i></div><p class="mu" style="margin:8px 0 0">Passo '+(OB.i+1)+' de '+n+(OB.edit?" · editando perfil":"")+'</p><h2 class="gh">'+esc(st.t)+'</h2>';
 if(OB.i===0)h+='<p class="mu">Com essas respostas o app calcula suas metas e monta o plano. Sexo, idade, altura e peso são obrigatórios. O resto você pode pular.</p>';
 st.f.forEach(function(f){if(f.s&&!f.s(P))return;h+='<div style="margin-top:14px"><label>'+esc(f.l)+'</label>';
 if(f.ty==="text")h+='<input data-k="'+f.k+'" type="text" value="'+esc(P[f.k]||"")+'">';
-else if(f.ty==="num")h+='<input data-k="'+f.k+'" type="text" inputmode="decimal" value="'+esc(P[f.k]||"")+'">';
+else if(f.ty==="num")h+='<input data-k="'+f.k+'" type="text" inputmode="decimal" value="'+esc(f.k==="altura"&&P.altura&&num(P.altura)>3?String(num(P.altura)/100).replace(".",","):(P[f.k]||""))+'">';
 else if(f.ty==="area")h+='<textarea data-k="'+f.k+'" rows="3" style="width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit">'+esc(P[f.k]||"")+'</textarea>';
 else if(f.ty==="week"){var W=P.semana||{},D=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];h+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">'+D.map(function(d,i){return'<button type="button" data-w="'+i+'" style="padding:8px 0;border:1px solid var(--bd);border-radius:8px;background:'+(W[i]?"var(--ac)":"var(--card)")+';color:'+(W[i]?"#fff":"var(--tx)")+';font:inherit;font-size:12px"><div>'+d+'</div><b style="font-size:16px">'+(W[i]||"·")+'</b></button>'}).join("")+'</div>'}
 else{h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">'+f.o.map(function(o){var on=f.ty==="multi"?has(P,f.k,o):P[f.k]===o;return'<button type="button" data-k="'+f.k+'" data-o="'+esc(o)+'" style="border:1px solid '+(on?"var(--ac)":"var(--bd)")+';background:'+(on?"var(--ac)":"var(--card)")+';color:'+(on?"#fff":"var(--tx)")+';border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;font-weight:'+(on?"700":"500")+'">'+esc(o)+'</button>'}).join("")+'</div>'}
@@ -1085,9 +1089,9 @@ gate.querySelectorAll("button[data-o]").forEach(function(b){b.onclick=function()
 if(f.ty==="one"){P[k]=(P[k]===o)?"":o}else{var a=(P[k]||[]).slice(),i=a.indexOf(o);if(i>=0)a.splice(i,1);else{if(EXC.indexOf(o)>=0)a=[o];else a=a.filter(function(x){return EXC.indexOf(x)<0}).concat([o])}P[k]=a}obDraw(true)}});
 gate.querySelectorAll("button[data-w]").forEach(function(b){b.onclick=function(){var i=+b.dataset.w,W=Object.assign({},P.semana||{}),c=W[i]||"";W[i]=c===""?"T":c==="T"?"J":"";P.semana=W;obDraw(true)}});
 $("obn").onclick=obNext;if($("obb"))$("obb").onclick=function(){OB.i--;obDraw()};if($("obs"))$("obs").onclick=function(){OB.i++;obDraw()};if($("obc"))$("obc").onclick=function(){OB=null;hide();render()}}
-function obNext(){var P=OB.P;if(OB.i===0){if(!P.sexo){msg("gm","Escolha o sexo.");return}var i=num(P.idade),a=num(P.altura),p=num(P.peso);if(i<10||i>100){msg("gm","Informe a idade (entre 10 e 100).");return}if(a<120||a>230){msg("gm","Informe a altura em centímetros (ex.: 163).");return}if(p<30||p>250){msg("gm","Informe o peso em kg (ex.: 62).");return}if(P.gf&&(num(P.gf)<3||num(P.gf)>60)){msg("gm","Percentual de gordura entre 3 e 60, ou deixe em branco.");return}}
+function obNext(){var P=OB.P;if(OB.i===0){if(!P.sexo){msg("gm","Escolha o sexo.");return}var i=num(P.idade),a=alt(P.altura),p=num(P.peso);if(i<10||i>100){msg("gm","Informe a idade (entre 10 e 100).");return}if(a<120||a>230){msg("gm","Informe a altura em metros (ex.: 1,63).");return}if(p<30||p>250){msg("gm","Informe o peso em kg (ex.: 62).");return}if(P.gf&&(num(P.gf)<3||num(P.gf)>60)){msg("gm","Percentual de gordura entre 3 e 60, ou deixe em branco.");return}}
 if(OB.i<STEPS.length-1){OB.i++;obDraw();return}
-P.idade=num(P.idade);P.altura=num(P.altura);P.peso=num(P.peso);P.gf=num(P.gf)||"";P.done=true;S.profile=P;var o=P.objetivo;S.nutMode=o==="Perder gordura"?NMODES[2]:o==="Ganhar massa"?NMODES[1]:NMODES[0];
+P.idade=num(P.idade);P.altura=alt(P.altura);P.peso=num(P.peso);P.gf=num(P.gf)||"";P.done=true;S.profile=P;var pg=obj(P,"Perder gordura"),gm=obj(P,"Ganhar massa");S.nutMode=(pg&&!gm)?NMODES[2]:(gm&&!pg)?NMODES[1]:NMODES[0];
 var hoje=iso(new Date());if(!(S.body||[]).some(function(x){return x.d===hoje})){S.body=S.body||[];S.body.push({d:hoje,kg:P.peso,co:0,br:0,gf:P.gf||0})}
 save();OB=null;hide();render();bar()}
 function onboard(edit){OB={i:0,edit:!!edit,P:JSON.parse(JSON.stringify(S.profile||{}))};obDraw()}
