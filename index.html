@@ -1034,9 +1034,9 @@ var STEPS=[
  {k:"aparelhos",l:"Aparelhos que você usa",ty:"multi",o:["Apple Watch","Garmin","Smartband","Cinta cardíaca","GPS / app no celular","Nenhum"]},
  {k:"monit",l:"O que você acompanha",ty:"multi",o:["Sono","Frequência cardíaca","Calorias","Distância","Passos","Treinos"],s:function(P){return any(P,"aparelhos")},h:"Sem aparelho? Tudo bem: o app estima pelo que você registrar."}]},
 {t:"Onde você treina",f:[
- {k:"local",l:"Local",ty:"multi",o:["Academia","Casa","CrossFit","Estúdio especializado","Ar livre / praça","Outro"]},
+ {k:"local",l:"Local",ty:"multi",o:["Academia","Casa","CrossFit","Estúdio especializado","Ar livre / praça","Campo","Rua","Quadra","Pista de atletismo","Piscina","Condomínio / clube","Outro"]},
  {k:"localOutro",l:"Qual outro local? (escreva)",ty:"text",s:function(P){return has(P,"local","Outro")}},
- {k:"equip",l:"Equipamentos que você tem (em casa, no estúdio ou nesse outro local)",s:function(P){return has(P,"local","Casa")||has(P,"local","Estúdio especializado")||has(P,"local","Outro")},ty:"multi",o:["Bicicleta ergométrica","Elástico","Halteres","Kettlebell","Barra fixa","Step","Corda de pular","Mini cama elástica","Bola suíça","Esteira","Outro","Nenhum"]},
+ {k:"equip",l:"Equipamentos que você tem (em casa, no estúdio, no condomínio ou em outro local)",s:function(P){return has(P,"local","Casa")||has(P,"local","Estúdio especializado")||has(P,"local","Condomínio / clube")||has(P,"local","Outro")},ty:"multi",o:["Bicicleta ergométrica","Elástico","Halteres","Kettlebell","Barra fixa","Step","Corda de pular","Mini cama elástica","Bola suíça","Esteira","Outro","Nenhum"]},
  {k:"equipOutro",l:"Qual outro equipamento? (escreva)",ty:"text",s:function(P){return has(P,"equip","Outro")}},
  {k:"dias",l:"Dias de treino por semana",ty:"one",o:["1","2","3","4","5","6","7"]},
  {k:"exp",l:"Experiência com treino",ty:"one",o:["Iniciante","Intermediária","Avançada"]},
