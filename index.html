@@ -1661,7 +1661,7 @@ EXPH.push.apply(EXPH,["prancha-lateral", "dead-bug", "bird-dog", "superman", "pr
 EXPH.push("triceps-barra-reta","abdominal-obliquo","prancha","hiperextensao");
 function exPic(n){var k=exKey(n),I=k&&EXI[k];if(!I)return"";var id="ex:"+k;
 var h='<details class="exd" data-exo="'+id+'"'+(EXO[id]?" open":"")+'><summary>▶ Foto, vídeo e como fazer</summary><div class="exb">';
-if(EXPH.indexOf(k)>=0)h+='<img loading="lazy" decoding="async" src="ex/'+k+'.jpg" alt="'+esc(I[0])+'" onerror="this.style.display=\'none\'">';
+if(EXPH.indexOf(k)>=0)h+='<img loading="lazy" decoding="async" src="ex/'+k+'.jpg" alt="'+esc(I[0])+'" onerror="exFb(this)">';
 if(EXVID[k])h+='<video controls playsinline preload="none" src="ex/'+k+'.mp4" style="width:100%;border-radius:10px;margin:6px 0"></video>';else h+='<p class="mu exv">▶ Vídeo explicativo curto em breve.</p>';
 h+=exTags(n)+'<p style="margin:8px 0 2px"><b>Como fazer</b></p><ol>'+I[1].map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ol><p style="margin:6px 0 2px"><b>Erro comum:</b> '+esc(I[2])+'</p><p style="margin:2px 0"><b>Carga para começar:</b> '+esc(exLoad(n))+"</p></div></details>";return h}
 document.addEventListener("toggle",function(ev){var d=ev.target;if(d&&d.getAttribute&&d.getAttribute("data-exo"))EXO[d.getAttribute("data-exo")]=d.open},true);
@@ -1669,7 +1669,7 @@ function exBase(e){return Math.max(1,Math.min(4,+e.s||3))}
 function exTot(R,i,e){var b=exBase(e),x=Math.max(0,Math.min(4-b,+((R.xs||{})[i])||0));return b+x}
 function exHead(e,ld){var k=exKey(e.n),has=k&&EXI[k],ph=k&&EXPH.indexOf(k)>=0,
 cu=e.u==="seg"?e.a+"–"+e.b+" s":e.u==="corpo"?(e.l||e.a)+" reps":e.a+"–"+e.b+" reps";
-var pic=ph?'<img src="ex/'+k+'.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">':'<span class="exz">🏋</span>';
+var pic=ph?'<img src="ex/'+k+'.jpg" alt="" loading="lazy" decoding="async" onerror="exFb(this)">':'<span class="exz">🏋</span>';
 var h='<div class="exh"><div class="exp"'+(has?' data-exk="'+k+'" role="button" tabindex="0" aria-label="Ver como fazer"':'')+'>'+pic+(has?'<i>▶</i>':'')+'</div><div><b class="exn">'+esc(e.n)+'</b>'+(has?'<small>▶ Toque para ver o vídeo de como fazer</small>':'<small>Foto em breve</small>')+'</div></div>';
 return h+'<div class="exi"><div class="exch"><span>'+e.s+' séries</span><span>'+cu+'</span>'+(ld?'<span class="exld">'+(e.first?(rtDisc()?'descobrir ':'teste '):'')+esc(ld.replace(" em cada halter"," cada"))+'</span>':'')+'</div>'}
 function exSer(i,e){var R=rtD(day()),base=exBase(e),n=exTot(R,i,e),A=(R_sr()[i]||[]),p=S.prog&&S.prog[e.n],lu=p&&p.lu!=null&&p.lu!==""?"Última vez: "+p.lu+" kg"+(p.lr?" × "+p.lr:""):"";
@@ -1784,6 +1784,8 @@ EXI["panturrilha-maquina-em-pe"]=["Panturrilha na máquina em pé", ["Apoie os o
 EXI["remo-maquina"]=["Remo na máquina", ["Sente, prenda os pés nos apoios e segure a manopla com os braços esticados.", "Empurre com as pernas primeiro, depois incline o tronco e, por último, puxe a manopla até o abdômen.", "Volte na ordem contrária: braços, tronco e pernas, num ritmo contínuo."], "Puxar com os braços antes de empurrar com as pernas e curvar as costas."];
 EXPH.push("panturrilha-maquina-em-pe","remo-maquina");
 [["Panturrilha na máquina em pé","panturrilha-maquina-em-pe"],["Remo na máquina","remo-maquina"]].forEach(function(x){EXA[exN(x[0])]=x[1]});
+
+function exFb(i){if(!i.dataset.r){i.dataset.r=1;i.src=i.src.replace('/ex/','/')}else i.style.display='none'}
 </script>
 <script>
 (function(){
