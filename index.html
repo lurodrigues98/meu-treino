@@ -598,7 +598,7 @@ var tools='<div class="card"><h2 style="margin-top:0">Adicionar exercício</h2><
 '<div class="row" style="margin-top:8px"><div><label>Séries</label><input type="number" id="ss" inputmode="numeric" value="3"></div><div><label>Reps</label><input type="number" id="rr" inputmode="numeric" value="8"></div><div><label>Carga (kg)</label><input type="number" id="ll" inputmode="decimal" step="0.5" value="0"></div></div>'+
 '<p class="mu" id="sg"></p><p class="mu" style="margin:0 0 8px">Não achou o exercício? Use o cartão <b>Meu exercício</b> logo abaixo.</p><button class="btn" id="add">Adicionar</button><button class="btn" id="tm90" style="background:var(--tx);color:var(--bg)">⏱ Iniciar descanso (90 s)</button></div>';
 tools=((typeof PROF==="function"&&PROF())?'':tools)+((typeof PROF==="function"&&PROF())?'':customCard())+((typeof PROF==="function"&&PROF())?'':modelCard(d))+plateCard();if(!(typeof PROF==="function"&&PROF()))h+=pickCard(CAT);else h+=anCard(d);h+='<h2>✅ Treino do dia</h2><div class="card">'+prog(d)+(d.ex.length?d.ex.map(function(e,i){return '<div class="ex"><div><b>'+(i+1)+". "+esc(e.n)+'</b><br><span class="mu">'+(e.u==="seg"?"Séries • Segundos • Kg":e.u==="m"?"Séries • Metros • Kg":"Séries • Reps • Kg")+(e.z?" (sem carga)":"")+' • <a href="'+vid(e.n)+'" target="_blank" rel="noopener">vídeo</a></span>'+(e.o?'<br><span class="mu">'+esc(e.o)+'</span>':'')+'<div class="row" style="margin-top:6px"><input type="number" inputmode="numeric" data-e="'+i+'" data-f="s" value="'+esc(e.s)+'" aria-label="Séries"><input type="number" inputmode="numeric" data-e="'+i+'" data-f="r" value="'+esc(e.r)+'" aria-label="Reps"><input type="number" inputmode="decimal" step="0.5" data-e="'+i+'" data-f="l" value="'+esc(e.l)+'" aria-label="Carga em kg"></div></div><button class="x" data-d="'+i+'" aria-label="Remover">✕</button></div>'}).join(""):'<p class="mu">Nenhum exercício ainda.</p>')+'</div>'+fold("ft","🛠 Mais ferramentas",tools,false)}
-h+=fold("fp","📷 Fotos",photoCard(d),false);
+if(window.IS_ADM)h+=fold("fp","📷 Fotos",photoCard(d),false);
 return h}
 function $s(i){return document.getElementById(i)||{}}
 function bindToday(){var d=day();FL="";
@@ -1193,7 +1193,7 @@ var ids=MEALCATS[tp]||MEALCATS["Almoço"],h=(tg?'<div class="card" style="backgr
 h+='<label style="margin-top:10px">2. O que você comeu? (marque quantas categorias quiser)</label><div class="b2c">'+ids.map(function(id){var c=NC[id],on=BLD2.cats.indexOf(id)>=0;return'<button type="button" class="b2c1'+(on?" on":"")+'" data-b2c="'+id+'">'+c[0]+' '+c[1]+'</button>'}).join("")+'<button type="button" class="b2c1'+(BLD2.cats.indexOf("_o")>=0?" on":"")+'" data-b2c="_o">✍️ Outro</button></div>';
 if(BLD2.cats.length){h+='<label style="margin-top:10px">3. Escolha os alimentos e coloque a quantidade</label><input id="b2s" placeholder="Buscar alimento nas categorias marcadas">';
 var shown=BLD2.cats.filter(function(c){return c!=="_o"});
-shown.forEach(function(id){h+=b2Box(id);if(id==="pao"&&shown.indexOf("queijos")<0&&BLD.it.some(function(x){return NC.pao[2].indexOf(x.f)>=0&&/^(Pão|Torrada|Tapioca|Bisnaguinha|Cuscuz|Crepioca|Broa|Wrap|Panqueca)/.test(x.f)}))h+=b2Box("queijos","Pão com o quê?")});
+shown.forEach(function(id){h+=b2Box(id);var cp=id==="c_pao"?"c_frios":id==="pao"?"queijos":"";if(cp&&shown.indexOf(cp)<0&&BLD.it.some(function(x){return NC[id][2].indexOf(x.f)>=0&&/^(Pão|Torrada|Tapioca|Bisnaguinha|Cuscuz|Crepioca|Broa|Wrap|Panqueca|Rap10|Croissant|Waffle|Bolacha|Biscoito)/.test(x.f)}))h+=b2Box(cp,"Pão com o quê?")});
 if(BLD2.cats.indexOf("_o")>=0&&!BLD2.outro)h+='<div class="b2x"><b>✍️ Outro alimento</b><p class="mu" style="margin:4px 0">Escreva o que não achou nas listas.</p><div class="b2f"><label>Nome do que você comeu</label><input id="b2on" placeholder="Ex.: pão de batata"><label>Quantidade (como preferir)</label><input id="b2oq" placeholder="Ex.: 2 fatias, 1 concha, 150 g"><label>Calorias (kcal), se souber</label><input id="b2ok" type="number" inputmode="decimal" placeholder="Opcional"><label>Proteína (g), se souber</label><input id="b2op" type="number" inputmode="decimal" placeholder="Opcional"><button type="button" class="btn" id="b2oa">Adicionar à refeição</button></div></div>'}
 var cu=BLD.it.map(function(x,i){return x.x?'<div class="mi"><span class="t">'+esc(x.n)+(+x.k?'':' <span class="mu">(calorias não informadas)</span>')+'</span><div class="mbs">'+mbox(+x.k,+x.p,+x.c,+x.gd)+'</div><button class="x" data-b2x="'+i+'" aria-label="Remover">✕</button></div>':""}).join("");
 if(cu)h+='<div class="b2x"><b>✍️ Escritos por você</b>'+cu+'</div>';
@@ -1217,6 +1217,255 @@ if(el.dataset.b2q!==undefined){var q=parseFloat(el.value);if(q>0){BLD.it[+el.dat
 if(el.id==="b2s"){var s=nrm(el.value);document.querySelectorAll("#v .b2i").forEach(function(r){r.style.display=!s||r.dataset.b2n.indexOf(s)>=0?"":"none"});return}
 if(el.id==="b2h")BLD.h=el.value});
 document.addEventListener("change",function(e){var el=e.target;if(!el||!el.dataset)return;if(el.dataset.b2u!==undefined){var x=BLD.it[+el.dataset.b2u];x.u=el.value;x.q=bDef(el.value);render()}else if(el.id==="b2h")BLD.h=el.value});
+
+/* ===== Café da manhã: lista da Luana (v22) ===== */
+function bfAlias(nv,old){if(BFM[nv]||!BFM[old])return;var o=BFM[old],f=[nv].concat(o.slice(1));BFC[o[6]].push(f);BF.push(f);BFM[nv]=f}
+(function(){
+[["Pão integral","Pão integral de forma"],["Tapioca","Tapioca (massa hidratada)"],["Cuscuz","Cuscuz de milho cozido"],["Bolacha cream cracker","Biscoito cream cracker"],["Bolacha maisena","Biscoito maisena"],["Panqueca","Panqueca simples"],["Batata-doce","Batata-doce cozida"],["Ovo cozido","Ovo cozido ou mexido"],["Ovo mexido","Ovo cozido ou mexido"],["Omelete","Omelete simples"],["Peito de frango desfiado","Frango cozido desfiado"],["Presunto","Presunto (fatia)"],["Peito de peru","Peito de peru (fatia)"],["Queijo minas","Queijo minas frescal"],["Requeijão","Requeijão cremoso"],["Cottage","Queijo cottage"],["Atum","Atum em lata (ao natural)"],["Banana","Banana prata"],["Iogurte natural","Iogurte natural integral"],["Iogurte grego","Iogurte grego natural"],["Café preto","Café sem açúcar"],["Chá","Chá sem açúcar"],["Leite com achocolatado","Achocolatado com leite"],["Vitamina de banana","Vitamina de banana com leite"],["Aveia","Aveia em flocos"]].forEach(function(a){bfAlias(a[0],a[1])});
+bfAdd("Pães e massas",[["Rap10",300,8,50,7,{un:35}],["Biscoito água e sal",430,10,70,12,{un:6}],["Croissant",406,8,45,21,{un:60}],["Waffle",290,7,35,13,{un:75}],["Sucrilhos",375,5,85,.5,{cs:10,xi:30}],["Chia",486,17,42,31,{cs:12}],["Linhaça",534,18,29,42,{cs:10}],["Mingau de aveia",80,3,13,2,{xi:240,cs:30}],["Overnight oats",130,5,18,4,{xi:240,cs:30}]]);
+bfAdd("Queijos e laticínios",[["Patê",230,10,3,20,{cs:15}],["Vitamina de frutas",80,2.5,15,1.5,{co:200}],["Coalhada",60,3.5,5,3,{co:200,un:170}],["Bebida láctea",75,2.5,13,1.5,{un:170,co:200}]]);
+bfAdd("Bebidas",[["Suco natural",45,.7,10.5,.1,{co:200}]]);
+})();
+NC.c_pao=["🍞","Pães, tapiocas e bolachas",["Pão francês","Pão de forma","Pão integral","Pão de queijo","Torrada","Tapioca","Cuscuz","Crepioca","Rap10","Biscoito água e sal","Bolacha cream cracker","Bolacha maisena","Croissant","Panqueca","Waffle","Batata-doce","Mandioca cozida"]];
+NC.c_ovos=["🥚","Ovos e proteínas",["Ovo cozido","Ovo mexido","Ovo frito","Omelete","Peito de frango desfiado","Presunto","Peito de peru","Queijo mussarela","Queijo minas","Requeijão","Cottage","Atum"]];
+NC.c_frios=["🧀","Frios e acompanhamentos",["Manteiga","Margarina","Cream cheese","Requeijão","Geleia","Mel","Doce de leite","Pasta de amendoim","Ricota","Patê"]];
+NC.c_frutas=["🍎","Frutas",["Banana","Maçã","Mamão","Melancia","Melão","Morango","Uva","Manga","Abacaxi","Pera","Laranja","Kiwi","Abacate"]];
+NC.c_leites=["🥛","Leites e derivados",["Leite integral","Leite desnatado","Iogurte natural","Iogurte grego","Vitamina de frutas","Coalhada","Kefir","Bebida láctea"]];
+NC.c_beb=["🥤","Bebidas",["Café preto","Café com leite","Cappuccino","Chá","Suco natural","Água de coco","Leite com achocolatado","Vitamina de banana"]];
+NC.c_cer=["🥣","Cereais e opções práticas",["Aveia","Granola","Cereal matinal","Sucrilhos","Chia","Linhaça","Mingau de aveia","Overnight oats"]];
+MEALCATS["Café da manhã"]=["c_pao","c_ovos","c_frios","c_frutas","c_leites","c_beb","c_cer"];
+
+/* ===== v23: Montar refeição completo ===== */
+var V3=(function(){
+var L=s=>s.split("|"),$=id=>document.getElementById(id),S=s=>[["",s]];
+var C={
+pao:["🍞","Pães, tapiocas e bolachas",S("Pão francês|Pão de forma|Pão integral|Pão de queijo|Tapioca|Crepioca|Cuscuz|Rap10|Bolacha cream cracker|Biscoito água e sal|Croissant|Waffle|Pão sem glúten")],
+ovos:["🥚","Ovos e proteínas",S("Ovo cozido|Ovo mexido|Omelete|Ovo frito|Whey protein|Queijo branco|Peito de peru")],
+frios:["🧀","Frios e acompanhamentos",S("Queijo mussarela|Presunto|Requeijão|Manteiga|Geleia|Patê|Mel|Pasta de amendoim")],
+cer:["🥣","Cereais e opções práticas",S("Aveia|Granola|Sucrilhos|Chia|Linhaça|Mingau de aveia|Overnight oats|Barra de cereal")],
+frutas:["🍎","Frutas",S("Banana|Maçã|Mamão|Melancia|Melão|Morango|Uva|Manga|Abacaxi|Pera|Laranja|Mexerica / Tangerina|Kiwi|Abacate|Ameixa")],
+leites:["🥛","Leites e derivados",[["Leites e iogurtes","Leite integral|Leite desnatado|Iogurte natural|Iogurte grego|Iogurte proteico|Iogurte de frutas|Coalhada|Kefir|Bebida láctea"],["Queijos","Queijo minas|Queijo cottage|Requeijão|Queijo mussarela|Cream cheese"],["Zero lactose e vegetais","Leite zero lactose|Leite de amêndoas|Leite de coco|Leite de aveia|Leite de arroz|Leite de soja|Bebida de castanha|Achocolatado sem lactose|Queijo mussarela zero lactose|Queijo minas zero lactose|Queijo prato zero lactose|Requeijão zero lactose|Cream cheese zero lactose|Cottage zero lactose|Iogurte zero lactose|Manteiga sem lactose (ver rótulo)"]]],
+bebidas:["🥤","Bebidas",S("Água|Água de coco|Café|Café com leite|Chá|Suco natural|Vitamina de frutas|Vitamina de banana|Iogurte batido com frutas|Leite com achocolatado|Refrigerante|Suco de caixinha|Energético|Isotônico")],
+arroz:["🍚","Arroz, massas e acompanhamentos",S("Arroz branco|Arroz integral|Arroz parboilizado|Macarrão|Macarrão integral|Purê de batata|Batata cozida|Batata inglesa|Batata frita|Batata-doce|Mandioca cozida|Polenta|Farofa|Cuscuz|Nhoque|Lasanha")],
+feijao:["🫘","Feijão e grãos",S("Feijão carioca|Feijão preto|Feijão branco|Feijão-fradinho|Lentilha|Grão-de-bico|Ervilha|Soja")],
+carnes:["🍗","Carnes e proteínas",S("Peito de frango grelhado|Frango assado|Frango cozido|Frango desfiado|Carne moída|Bife bovino|Bife acebolado|Carne de panela|Costela bovina|Carne suína|Lombo suíno|Pernil|Linguiça|Calabresa|Fígado|Almôndegas|Hambúrguer caseiro|Peixe grelhado|Peixe frito|Sardinha|Tilápia|Atum|Ovo cozido|Ovo mexido|Omelete")],
+saladas:["🥗","Saladas e verduras",S("Alface|Tomate|Cenoura|Beterraba|Pepino|Repolho|Couve|Rúcula|Agrião|Brócolis|Couve-flor|Vagem|Abobrinha|Chuchu|Berinjela|Palmito|Cebola|Milho|Ervilha|Espinafre")],
+legumes:["🥕","Legumes e verduras cozidos",S("Abóbora|Abobrinha refogada|Chuchu refogado|Cenoura cozida|Brócolis no vapor|Couve refogada|Quiabo|Jiló|Vagem refogada|Repolho refogado|Espinafre")],
+pratos:["🍲","Pratos comuns do dia a dia",[["Pratos","Strogonoff de frango|Strogonoff de carne|Escondidinho de carne|Escondidinho de frango|Panqueca de carne|Panqueca de frango|Fricassê de frango|Galinhada|Feijoada|Baião de dois|Arroz carreteiro|Frango com quiabo|Macarronada|Peixe ao molho|Picadinho de carne|Carne de panela com batatas|Arroz de forno|Risoto|Torta salgada"],["Sopas e caldos","Sopa de legumes|Canja de galinha|Caldo de mandioca|Caldo verde|Sopa de feijão|Creme de abóbora"]]],
+vegP:["🥦","Pratos vegetarianos",[["Pratos","Lasanha de berinjela|Lasanha de quatro queijos|Escondidinho de legumes|Escondidinho de cogumelos|Risoto de queijo|Risoto de cogumelos|Panqueca de ricota|Panqueca de espinafre|Nhoque ao molho branco|Macarrão ao molho pesto|Macarrão com legumes|Strogonoff de palmito|Strogonoff de cogumelos|Moqueca de banana-da-terra|Quiche de legumes|Torta de palmito"],["Dia a dia","Arroz, feijão e ovo|Arroz com legumes|Feijão tropeiro vegetariano|Lentilha com arroz|Grão-de-bico refogado|Batata recheada|Batata-doce assada|Abóbora assada|Omelete de legumes|Cuscuz com queijo|Suflê de legumes"]]],
+vegPr:["🌱","Proteínas vegetarianas",S("Tofu|Tempeh|Proteína de soja|Quinoa|Ricota|Edamame|Lentilha|Grão-de-bico|Ovos|Queijo minas|Queijo cottage")],
+sobrem:["🍮","Sobremesas",S("Gelatina|Pudim|Mousse|Mousse de maracujá|Fruta|Salada de frutas|Iogurte|Doce de leite|Goiabada|Arroz-doce|Paçoca|Açaí|Sorvete|Sorvete zero lactose")],
+sand:["🥪","Sanduíches e salgados",[["Sanduíches","Sanduíche natural|Pão com queijo|Pão com presunto e queijo|Pão com ovo|Misto-quente|Pão com frango|Pão com carne moída|Tapioca recheada|Crepioca|Cuscuz com ovo|Wrap de frango|Sanduíche caprese|Sanduíche de ricota|Wrap de legumes"],["Salgados","Pão de queijo|Esfiha|Coxinha|Pastel|Empada|Enroladinho de salsicha|Quibe|Cachorro-quente|Pizza caseira"]]],
+bolos:["🍰","Bolos e doces",S("Bolo de cenoura|Bolo de chocolate|Bolo de fubá|Bolo de milho|Bolo de laranja|Bolo de banana|Bolo de coco|Bolo simples|Pão de mel|Brownie|Cookie|Muffin|Pão doce|Rosquinha|Sonho|Biscoito caseiro")],
+rapidos:["🥜","Lanches rápidos e saudáveis",S("Castanhas|Amendoim|Nozes|Mix de frutas secas|Barrinha de cereal|Granola|Aveia com banana|Pasta de amendoim|Ovos cozidos|Milho cozido|Batata-doce|Tapioca|Pipoca")],
+carbo:["⚡","Carboidratos e energia",S("Pão francês|Pão integral|Tapioca|Cuscuz|Aveia|Batata-doce|Batata inglesa|Mandioca|Torrada|Bolacha de arroz|Panqueca de banana|Mel|Granola|Arroz|Feijão|Macarrão|Banana")],
+proL:["💪","Opções com proteína",S("Iogurte natural|Iogurte grego|Leite|Whey protein|Queijo branco|Ovo")],
+proP:["🍗","Proteínas do pós-treino",S("Peito de frango|Carne bovina|Patinho moído|Peixe|Tilápia|Atum|Sardinha|Ovos|Whey protein|Queijo cottage|Iogurte proteico|Leite")],
+gord:["🥑","Gorduras boas e complementos",S("Abacate|Castanhas|Amendoim|Pasta de amendoim|Chia|Linhaça|Azeite")],
+leves:["🌙","Lanches leves",S("Pão integral|Torrada|Pão francês|Pão de queijo|Sanduíche natural|Tapioca|Crepioca|Bolacha água e sal|Biscoito integral|Panqueca de banana")],
+oleag:["🌰","Oleaginosas e complementos",S("Castanha-do-pará|Castanha-de-caju|Amendoim|Nozes|Amêndoas|Pasta de amendoim|Chia|Linhaça|Aveia|Granola|Mel")],
+proC:["🥚","Proteína leve",S("Ovo cozido|Ovo mexido|Omelete|Whey protein|Vitamina de banana com leite|Iogurte com whey|Queijo branco|Atum|Frango desfiado")],
+chas:["🍵","Chás e bebidas mornas",S("Chá de camomila|Chá de erva-doce|Chá de hortelã|Leite morno|Leite com canela|Água|Vitamina de frutas")],
+fast:["🍔","Fast food",[["Hambúrgueres tradicionais","Hambúrguer simples|Cheeseburger|X-Burguer|X-Salada|X-Bacon|X-Egg|X-Frango|X-Tudo|X-Calabresa|X-Coração|Big Mac|Whopper"],["Hambúrgueres artesanais","Smash Burger|Cheese Smash|Bacon Burger|Double Cheese|Double Bacon|Burger artesanal|Burger de costela|Burger de picanha|Burger de frango|Burger de cordeiro"],["Hambúrgueres especiais","Cheddar Burger|Cheddar Bacon|Catupiry Burger|Four Cheese Burger|Onion Burger|BBQ Burger|Mushroom Burger|Cream Cheese Burger|Crispy Burger|Egg Burger|Australian Burger"],["Hambúrgueres de frango","Chicken Burger|Crispy Chicken|Chicken Cheddar|Chicken Bacon|Chicken Supreme|Chicken Salad"],["Hambúrgueres vegetarianos","Hambúrguer de grão-de-bico|Hambúrguer de lentilha|Hambúrguer de soja|Hambúrguer de cogumelos|Hambúrguer de quinoa|Hambúrguer vegetal"],["Frango","Frango frito|Nuggets|Chicken strips|Chicken wings|Sanduíche de frango|Wrap de frango|Frango empanado|Frango crocante"],["Cachorro-quente","Hot dog tradicional|Hot dog prensado|Hot dog completo|Hot dog com purê|Hot dog com cheddar|Hot dog com bacon"],["Outros lanches","Taco|Burrito|Quesadilla|Nachos|Beirute|Shawarma|Kebab|Wrap|Submarine sandwich"],["Porções e acompanhamentos","Batata frita|Batata rústica|Batata com cheddar e bacon|Onion rings|Mandioca frita|Polenta frita|Queijo empanado|Salada coleslaw|Molhos especiais"],["Salgados e frituras","Coxinha|Pastel|Esfiha|Quibe|Risole|Enroladinho|Empada|Bolinha de queijo|Croquete|Mini pizza"],["Doces","Milk-shake|Sundae|Casquinha|Brownie|Donuts|Churros|Cookies|Brownie com sorvete|Açaí|Sorvete"],["Bebidas","Refrigerante|Suco|Chá gelado|Água com gás|Energético"]]],
+pizza:["🍕","Pizzas",[["Tradicionais","Mussarela|Calabresa|Portuguesa|Marguerita|Napolitana|Quatro queijos|Frango com catupiry|Bacon|Presunto e queijo|Milho com bacon|Atum|Alho e óleo|Aliche|Palmito|Escarola|Brócolis com queijo"],["Com carnes","Pepperoni|Toscana|Lombo canadense|Carne-seca com catupiry|Costela com barbecue|Strogonoff de carne|Picanha|Filé com cheddar|Bacon com cheddar|Calabresa com cebola|Frango com bacon|Frango com cheddar"],["Com queijos","Três queijos|Cinco queijos|Gorgonzola|Provolone|Parmesão|Brie com geleia|Mussarela de búfala|Catupiry|Cheddar|Queijo com tomate seco"],["Especiais","Moda da casa|Moda do chef|Supreme|Mexicana|Baiana|Americana|Caipira|Siciliana|Vegetariana|Caprese|Rúcula com tomate seco|Parma com rúcula|Frango especial|Camarão com catupiry"],["Vegetarianas","Abobrinha|Berinjela|Champignon|Palmito com mussarela|Brócolis com alho|Milho com mussarela|Escarola com alho"],["Doces","Chocolate ao leite|Chocolate branco|Chocolate com morango|Prestígio|Brigadeiro|Beijinho|Banana com canela|Banana com chocolate|Romeu e Julieta|Doce de leite|Paçoca|Nutella com morango|Ovomaltine|Confete|Churros"]]],
+jap:["🍣","Comida japonesa",[["Sushis tradicionais","Nigiri de salmão|Nigiri de atum|Nigiri de peixe branco|Nigiri de camarão|Uramaki de salmão|Uramaki de salmão com cream cheese|Uramaki Califórnia|Uramaki de atum|Hossomaki de salmão|Hossomaki de atum|Hossomaki de pepino|Futomaki|Temaki de salmão|Temaki de atum|Temaki Califórnia|Temaki vegetariano|Sushi de abacate|Uramaki de pepino"],["Sushis empanados e especiais","Hot roll de salmão|Hot roll de camarão|Hot roll de kani|Skin roll|Jow de salmão|Jow de camarão|Jow de peixe branco|Gunkan de salmão|Gunkan de ovas|Gunkan de camarão"],["Peixes e cortes","Sashimi de salmão|Sashimi de atum|Sashimi de peixe branco|Sashimi de polvo|Sashimi de peixe prego|Tataki de salmão|Tataki de atum"],["Entradas e acompanhamentos","Guioza|Guioza de legumes|Harumaki|Harumaki de legumes|Sunomono|Missoshiru|Edamame|Shimeji na manteiga|Shitake|Lula empanada|Camarão empanado|Tempurá de camarão|Tempurá de legumes"],["Pratos quentes","Yakisoba de frango|Yakisoba de carne|Yakisoba misto|Yakisoba de legumes|Ramen|Udon|Sukiyaki|Tonkatsu|Karaage|Yakimeshi|Katsudon"],["Molhos e complementos","Shoyu|Tarê|Teriyaki|Wasabi|Gengibre em conserva|Gergelim|Molho agridoce|Ponzu"]]],
+chur:["🥩","Churrasco",[["Carnes bovinas","Picanha|Contrafilé|Alcatra|Maminha|Fraldinha|Costela|Cupim|Ponta de peito|Ancho|Chorizo"],["Frango e porco","Coxinha da asa|Tulipa|Sobrecoxa|Coração de frango|Linguiça toscana|Costelinha de porco|Panceta|Lombo"],["Espetos e outros","Espetinho|Kafta|Queijo coalho|Pão de alho"],["Acompanhamentos","Arroz|Farofa|Vinagrete|Maionese de batata|Salpicão|Feijão tropeiro|Mandioca cozida|Salada verde|Legumes na brasa"],["Frutas na brasa","Abacaxi assado|Banana na brasa"],["Molhos e temperos","Chimichurri|Barbecue|Sal grosso|Limão|Pimenta"]]],
+massas:["🍝","Massas",[["Macarrão","Espaguete|Penne|Parafuso (Fusilli)|Talharim|Fettuccine|Rigatoni|Farfalle (Gravatinha)|Padre nosso|Conchinha|Cabelo de anjo"],["Massas recheadas","Lasanha|Nhoque|Canelone|Rondelli|Capeletti|Ravioli|Tortellini|Agnolotti|Panqueca"],["Massas orientais","Yakissoba|Lámen|Talharim de arroz"],["Sem glúten","Macarrão de milho|Talharim de arroz"],["Massas assadas e salgados","Pizza|Calzone|Focaccia|Pão de queijo|Torta salgada|Empada|Pastel|Esfiha|Coxinha|Kibe|Folhado"]]],
+pad:["🥖","Lanches de padaria",[["Pães e chapa","Pão na chapa|Pão com manteiga|Pão com requeijão|Pão com ovo|Torrada|Bisnaguinha|Brioche|Broa de milho"],["Sanduíches quentes","Misto-quente|Queijo quente|Bauru|Americano|Beirute|X-salada|Mortadela no pão francês|Mortadela quente com queijo|Hambúrguer artesanal|Sanduíche natural"],["Salgados","Pão de queijo|Pão de queijo recheado|Croissant|Coxinha|Empada|Esfiha|Joelho (enroladinho de presunto e queijo)|Enroladinho de salsicha|Pastel de forno|Pastel frito|Kibe|Bolinho de carne|Bolinho de queijo|Torta de frango"],["Doces e bolos","Pão doce|Sonho|Carolina|Bolo simples|Bolo de milho|Cuca|Rocambole|Folhado de doce de leite"],["Bebidas","Café com leite (pingado)|Cappuccino|Chocolate quente|Suco natural"]]],
+ind:["🍫","Doces industrializados",[["Chocolates","Barra de chocolate|Bombom|Ovo de Páscoa|Creme de avelã|Alfajor|Chocotone"],["Biscoitos e bolinhos","Wafer|Biscoito recheado|Biscoito maisena|Biscoito de chocolate|Cookies|Bolinho recheado|Tortinha|Pão de mel|Panetone"],["Balas e confeitos","Bala|Bala de goma (jujuba)|Bala de gelatina|Pirulito|Chiclete|Pastilha|Drops|Marshmallow"],["Doces tradicionais","Maria-mole|Paçoca|Pé de moleque|Rapadura|Doce de amendoim|Bananinha|Suspiro|Cocada industrializada|Torrone"],["Doces de colher e cremes","Brigadeiro em lata|Doce de leite em pote|Leite condensado|Goiabada|Marmelada|Pudim de caixinha|Gelatina"],["Gelados e lácteos doces","Sorvete de pote|Picolé|Açaí industrializado|Petit suisse|Bebida láctea achocolatada"],["Cereais","Barra de cereal"]]],
+sup:["💊","Suplementos",[["Proteínas","Whey protein|Proteína vegetal|Albumina|Caseína|Barra de proteína"],["Energia e carboidrato","Maltodextrina|Dextrose|Palatinose|Waxy maize|Gel de carboidrato|Hipercalórico"],["Desempenho","Creatina|BCAA|Glutamina|Beta-alanina|Arginina|Citrulina|Taurina|Pré-treino|Cafeína"],["Emagrecimento","Termogênico|L-carnitina|TCM|Fibras (psyllium)"],["Vitaminas e minerais","Multivitamínico|Vitamina D|Vitamina C|Complexo B|Ômega 3|Magnésio|Zinco|Ferro|Cálcio|Coenzima Q10"],["Saúde e recuperação","Colágeno|Melatonina|Probióticos|Ashwagandha|Eletrólitos|Isotônico"],["Hormonais naturais","Tribulus|Maca peruana"]]],
+alc:["🍺","Bebidas alcoólicas",[["Cervejas e fermentados","Cerveja|Chopp|Sidra|Hidromel|Saquê|Soju"],["Vinhos e espumantes","Vinho tinto|Vinho branco|Vinho rosé|Espumante|Champanhe|Prosecco"],["Destilados","Cachaça|Vodka|Gin|Whisky|Tequila|Rum|Conhaque|Absinto"],["Licores e aperitivos","Licor|Aperol|Campari|Vermute"],["Drinks","Caipirinha|Caipiroska|Gin tônica|Aperol Spritz|Mojito|Margarita|Piña Colada|Negroni|Moscow Mule|Cosmopolitan|Martini|Bloody Mary|Cuba Libre|Sex on the Beach|Batida|Ice"],["Quentes","Quentão|Vinho quente"]]]
+};
+var OTH=["fast","pizza","jap","chur","massas","pad","ind","sup","alc"];
+var M={"Café da manhã":["pao","ovos","frios","frutas","leites","bebidas","cer"],"Almoço":["arroz","feijao","carnes","saladas","legumes","pratos","vegP","vegPr","sobrem","frutas","bebidas"],"Lanche da tarde":["sand","bolos","frutas","leites","rapidos","bebidas"],"Pré-treino":["frutas","carbo","proL","bebidas"],"Pós-treino":["proP","carbo","gord","frutas","bebidas"],"Jantar":["arroz","carnes","saladas","pratos","vegP","vegPr","sand","sobrem","bebidas"],"Ceia":["leites","frutas","leves","oleag","proC","chas"]};
+var T={
+"🇧🇷 Comida brasileira":[{s:[["Pratos","Feijoada|Feijão tropeiro|Escondidinho|Moqueca|Strogonoff|Baião de dois|Arroz carreteiro|Galinhada|Picadinho|Virado à paulista"]]}],
+"🧀 Comida mineira":[{s:[["Pratos","Tutu de feijão|Frango com quiabo|Angu|Pão de queijo|Feijão tropeiro|Torresmo|Linguiça mineira|Queijo minas|Doce de leite"]]}],
+"🌵 Comida nordestina":[{s:[["Pratos","Baião de dois|Carne de sol|Cuscuz|Macaxeira|Tapioca|Acarajé|Sarapatel|Bolo de rolo|Rapadura"]]}],
+"🇮🇹 Comida italiana":[{c:"massas"},{c:"pizza"}],
+"🌮 Comida mexicana":[{s:[["Pratos","Nachos|Tacos|Burritos|Quesadillas|Guacamole|Chili com carne|Fajita|Enchilada"]]}],
+"🥡 Comida chinesa":[{s:[["Pratos","Yakisoba|Frango xadrez|Rolinho primavera|Chop suey|Frango agridoce|Guioza|Lámen"]]}],
+"🥙 Comida árabe":[{s:[["Pratos","Esfiha|Quibe|Kafta|Homus|Tabule|Shawarma|Kebab|Falafel|Charuto de folha de uva"]]}],
+"🍣 Comida japonesa":[{c:"jap"}],
+"🦐 Frutos do mar":[{s:[["Pratos","Camarão|Lula|Polvo|Peixe|Mariscos|Mexilhão|Bacalhau|Salmão|Tilápia|Moqueca de peixe"]]}],
+"🥗 Saladas e bowls":[{c:"saladas"},{s:[["Bowls","Salada completa|Poke de salmão|Poke de atum|Bowl de frango|Bowl de proteínas|Bowl vegetariano|Salada Caesar"]]}],
+"🍲 Sopas e caldos":[{s:[["Sopas","Caldo verde|Canja|Sopa de legumes|Caldo de mandioca|Sopa de feijão|Creme de abóbora"]]}],
+"🍱 Marmitas e pratos feitos":[{s:[["Marmitas","Prato feito (PF)|Marmita fitness|Marmita tradicional|Marmita low carb|Marmita vegetariana"]]}],
+"🍟 Petiscos e porções":[{s:[["Porções","Batata frita|Mandioca frita|Frango a passarinho|Calabresa acebolada|Pastel|Bolinho de bacalhau|Torresmo|Isca de peixe|Queijo coalho"]]}],
+"🍮 Doces e sobremesas":[{c:"sobrem"},{c:"ind"}],
+"🍹 Frutas e sucos naturais":[{c:"frutas"},{s:[["Sucos e vitaminas","Suco natural|Vitamina de frutas|Água de coco|Salada de frutas"]]}],
+"🌾 Produtos integrais":[{s:[["Integrais","Arroz integral|Pão integral|Aveia|Granola|Macarrão integral|Biscoito integral|Quinoa"]]}],
+"🌱 Alimentos veganos":[{c:"vegPr"},{s:[["Outros","Hambúrguer vegetal|Leite de soja|Leite de aveia"]]}],
+"🚫 Alimentos sem glúten":[{s:[["Sem glúten","Tapioca|Farinha de arroz|Pão sem glúten|Macarrão de milho|Talharim de arroz|Cuscuz|Mandioca|Polenta|Biscoito de polvilho|Arroz"]]}],
+"🥤 Bebidas":[{c:"bebidas"},{c:"alc"}],
+"🧊 Congelados e prontos":[{s:[["Prontos","Lasanha congelada|Pizza congelada|Legumes congelados|Refeição pronta|Nuggets congelado|Hambúrguer congelado|Empanado congelado|Strogonoff pronto"]]}],
+"🧂 Molhos e acompanhamentos":[{s:[["Molhos","Maionese|Ketchup|Mostarda|Barbecue|Molho de salada|Molho rosé|Azeite|Molho de tomate|Molho branco|Pesto|Shoyu|Chimichurri"]]}],
+"🥩 Churrasco":[{c:"chur"}],"🥖 Padaria":[{c:"pad"}],"💊 Suplementos":[{c:"sup"}]
+};
+var MEAT=/frango|carne|bife|picanha|bacon|presunto|linguiça|calabresa|peixe|atum|sardinha|salm|camar|lula|polvo|costela|suín|lombo|pernil|fígado|salsicha|mortadela|peru|kani|ovas|cordeiro|chicken|big mac|whopper|smash|x-|cheeseburger|hambúrguer (simples|tradicional|artesanal|caseiro)|burger (de (costela|picanha|frango|cordeiro)|artesanal)|bacon burger|double|cheese smash|cheddar burger|cheddar bacon|catupiry burger|four cheese|onion burger|bbq|australian|crispy|contrafilé|alcatra|maminha|fraldinha|cupim|ancho|chorizo|coxinha|tulipa|sobrecoxa|coração|panceta|kafta|kibe|quibe|nugget|wing|strips|espetinho|hot dog|pepperoni|toscana|almôndega|feijoada|aliche|picadinho|sashimi|nigiri|uramaki de (salmão|atum|salmão)|califórnia|hossomaki de (salmão|atum)|temaki de (salmão|atum)|tataki|hot roll|skin|jow|gunkan|yakisoba (de frango|de carne|misto)|ramen|tonkatsu|karaage|katsudon|sukiyaki|pastel de carne|esfiha$|portuguesa|supreme|mexicana|baiana|americana|caipira|moda d|bacalhau|mariscos|mexilhão|filé|canja|galinhada|carreteiro|tutu|torresmo|baião|sarapatel|chili|marmita (fit|trad|low)|prato feito|burrito|taco|shawarma|kebab|beirute|bauru|mortad|joelho|enroladinho|bolinho de carne|pizza (de )?(calabresa|bacon|frango)|cachorro|submarine|milk-shake|bola|big |enchilada|fajita|isca|passarinho|moqueca|lasanha$|escondidinho de (carne|frango)|panqueca de (carne|frango)|strogonoff de (frango|carne)|fricassê|macarronada|risoto$|arroz de forno|torta salgada|torta de frango|aperol/i;
+var VEGX=/vegetar|vegetal|de soja|grão-de-bico|lentilha|cogumelo|quinoa|palmito|legumes|espinafre|ricota|berinjela|queijo|sem carne|banana-da-terra|marguerita|caprese|abobrinha|pizza (de )?mussarela/i;
+var LAC=/leite(?! (zero|de (amêndoa|coco|aveia|arroz|soja)|vegetal))|queijo|mussarela|requeijão|iogurte|catupiry|cheddar|cream cheese|manteiga|cottage|coalhada|kefir|cheese|petit|láctea|pudim|mousse|ricota|parmesão|gorgonzola|provolone|brie|nutella|creme de avelã|alfajor|mingau|vitamina|cappuccino|pão de queijo|misto|bauru|panqueca|lasanha|nhoque|risoto|strogonoff|creme|purê|whey|caseína|hipercalórico|wafer|bolinho recheado|sorvete|sundae|milk|casquinha|chocolate ao leite|chocolate branco|barra de chocolate|bombom|brigadeiro|doce de leite|beijinho|paçoca de|quiche|torta|folhado|croissant|bolo|brioche|pão doce|waffle|pizza|calzone|focaccia|gratin|molho branco|maionese|panetone|chocotone|torrone|cuca|rocambole|sonho|carolina|pastel de forno|empada|esfiha|coxinha|kibe|quibe|ovomaltine|confete|churros|donuts|brownie|cookie|muffin|biscoito (recheado|de chocolate)|pé de moleque|prestígio|romeu|quesadilla|nachos|hot dog|burger|x-|cheeseburger|hambúrguer (simples|tradicional|artesanal)|big mac|whopper|smash|chicken (cheddar|supreme)|crispy chicken|chicken (burger|salad|bacon)|queijo/i;
+var NOLAC=/zero lactose|sem lactose|sem leite|vegetal|de (amêndoa|coco|aveia|arroz|soja)|leite de|bebida de castanha|vegetariano|de grão|de lentilha|de soja|de cogumelos|de quinoa|hambúrguer vegetal/i;
+var GL=/pão|macarr|massa|bolo|biscoito|bolacha|pizza|torrada|lasanha|nhoque|espaguete|penne|fusilli|parafuso|talharim|fettuccine|rigatoni|farfalle|padre|conchinha|cabelo|canelone|rondelli|capeletti|ravioli|tortellini|agnolotti|panqueca|yakisoba|yakissoba|lámen|ramen|udon|calzone|focaccia|torta|empada|pastel|esfiha|coxinha|kibe|quibe|folhado|croissant|waffle|sonho|brioche|bisnaguinha|cuca|rocambole|sucrilhos|granola|aveia|barra de cereal|farofa|empanad|tempurá|hambúrguer|burger|x-|hot dog|wrap|sanduíche|beirute|taco|cookie|brownie|muffin|wafer|alfajor|panetone|chocotone|rosquinha|nugget|karaage|tonkatsu|katsudon|submarine|shawarma|kebab|burrito|quesadilla|bauru|misto|americano|joelho|enroladinho|carolina|cerveja|chopp|rap10|crepioca|cachorro|mini pizza|cheeseburger|rolinho|harumaki|guioza|gyoza|cappuccino|strogonoff|risoto|fricassê|escondidinho|sukiyaki|shoyu|tarê|teriyaki|pão de mel|bolinho|malte|whisky|chicken|crispy|onion rings|biscoito/i;
+var GFX=/sem glúten|de milho|de arroz|arroz|tapioca|polvilho|cuscuz|mandioca|polenta|farinha de arroz/i;
+var DG=/ovo|omelete|mel$|^mel|maionese|ovomaltine|crepioca|gelatina|albumina|colágeno|hidromel|tortinha|suspiro|marshmallow|bala de gelatina|merengue|pudim|mousse/i;
+function fl(n){var nl=n.toLowerCase();var meat=MEAT.test(nl)&&!/vegetar|vegetal|de soja|grão-de-bico|lentilha|cogumelo|quinoa/.test(nl);var lac=LAC.test(nl)&&!NOLAC.test(nl);var gl=GL.test(nl)&&!GFX.test(nl);var veg=!meat;var vgn=veg&&!lac&&!DG.test(nl);return{meat,lac,gl,veg,vgn}}
+
+var MONT=[
+{re:/^(pão francês|pão de forma|pão integral|pão na chapa|pão com manteiga|torrada|bisnaguinha)$/i,base:["Pão (1 unidade)",150],g:[{t:"Passar no pão",m:1,o:[["Margarina",70],["Manteiga",70],["Requeijão",50],["Cream cheese",50],["Geleia",40],["Pasta de amendoim",95],["Doce de leite",60]]},{t:"Recheio",m:1,o:[["Queijo (1 fatia)",70],["Presunto (1 fatia)",30],["Peito de peru",25],["Ovo",80],["Frango desfiado",60],["Tomate",5],["Alface",2]]}]},
+{re:/^(tapioca|tapioca recheada|crepioca)$/i,base:["Tapioca (1 unidade)",140],g:[{t:"Recheio",m:1,o:[["Queijo",70],["Presunto e queijo",100],["Frango",90],["Ovo",80],["Carne seca",100],["Coco",60],["Banana",50],["Manteiga",35]]}]},
+{re:/^(hambúrguer artesanal|burger artesanal|hambúrguer simples)$/i,base:["",0],g:[{t:"Pão",o:[["Tradicional",150],["Brioche",190],["Integral",140],["Sem pão",0]]},{t:"Carne",o:[["Bovina simples",300],["Bovina dupla",600],["Frango",200],["Porco",280],["Vegetal",180]]},{t:"Queijo",o:[["Cheddar",70],["Mussarela",80],["Prato",70],["Nenhum",0]]},{t:"Salada",m:1,o:[["Alface",3],["Tomate",5],["Cebola",10],["Picles",5]]},{t:"Extras",m:1,o:[["Bacon",90],["Ovo",80],["Cebola caramelizada",50],["Cogumelos",20]]},{t:"Molhos",m:1,o:[["Maionese",100],["Barbecue",40],["Ketchup",20],["Mostarda",10]]}]},
+{re:/^cuscuz/i,base:["Cuscuz (1 porção)",130],g:[{t:"Acompanha",m:1,o:[["Ovo",80],["Queijo coalho",90],["Carne moída",120],["Frango desfiado",90],["Manteiga",35],["Leite de coco",60]]}]},
+{re:/^omelete/i,base:["Omelete (2 ovos)",150],g:[{t:"Recheio",m:1,o:[["Queijo",70],["Presunto",30],["Frango",60],["Tomate",5],["Cebola",5],["Espinafre",10],["Cogumelos",15],["Azeite",40]]}]},
+{re:/^açaí$/i,base:["Açaí (300 ml)",250],g:[{t:"Complementos",m:1,o:[["Banana",90],["Morango",30],["Granola",120],["Leite em pó",80],["Leite condensado",100],["Paçoca",80],["Amendoim",80],["Pasta de amendoim",95],["Mel",60]]}]},
+{re:/^strogonoff/i,base:["Molho cremoso (1 porção)",200],g:[{t:"Qual carne?",o:[["Frango",150],["Carne bovina",200],["Carne de porco",220],["Camarão",120],["Cogumelos",40],["Palmito",30]]},{t:"Acompanha",m:1,o:[["Arroz",130],["Batata palha",80],["Batata frita",150]]}]},
+{re:/^escondidinho/i,base:["Purê (1 porção)",200],g:[{t:"Recheio",o:[["Carne moída",180],["Frango desfiado",150],["Carne seca",200],["Legumes",60],["Cogumelos",40]]},{t:"Por cima",m:1,o:[["Queijo gratinado",70],["Catupiry",60]]}]},
+{re:/^panqueca/i,base:["Massa (2 unidades)",160],g:[{t:"Recheio",o:[["Carne moída",150],["Frango",120],["Ricota",100],["Espinafre",50],["Presunto e queijo",140]]},{t:"Molho",m:1,o:[["Tomate",40],["Branco",80],["Queijo gratinado",70]]}]},
+{re:/^lasanha/i,base:["Massa e molho (1 porção)",200],g:[{t:"Recheio",o:[["Bolonhesa",180],["Frango",150],["Quatro queijos",250],["Berinjela",80],["Presunto e queijo",200]]}]},
+{re:/^risoto/i,base:["Arroz cremoso (1 porção)",220],g:[{t:"Com quê?",o:[["Frango",150],["Carne",180],["Camarão",120],["Cogumelos",40],["Queijo",100]]}]},
+{re:/^(macarronada|macarrão|macarrão integral)$/i,base:["Macarrão (1 prato)",200],g:[{t:"Molho",o:[["Tomate",60],["Branco",150],["Bolonhesa",180],["Pesto",150],["Quatro queijos",200],["Sem molho",0]]},{t:"Proteína",m:1,o:[["Frango",150],["Carne moída",180],["Almôndegas",200],["Linguiça",180],["Bacon",90]]}]}
+];
+var st={mode:"meal",cat:"",type:"",f:{},q:"",open:"",sel:{}};
+var FLN={veg:"🌱 Vegetariano",lac:"🥛✖ Zero lactose",glu:"🌾✖ Sem glúten",vgn:"🥬 Vegano"};
+/* café: lista exata da Luana (v22) + zero lactose */
+["c_pao","c_ovos","c_frios","c_frutas","c_leites","c_beb","c_cer"].forEach(function(id){var c=NC[id];C[id]=[c[0],c[1],[["",c[2].join("|")]]]});
+C.c_leites[2].push(["Zero lactose e vegetais",C.leites[2][2][1]]);
+M["Café da manhã"]=["c_pao","c_ovos","c_frios","c_frutas","c_leites","c_beb","c_cer"];
+M["Doce/extra"]=["ind","bolos","sobrem","frutas","bebidas"];
+C.pizza[2].forEach(function(s){s[1]=s[1].split("|").map(function(n){return"Pizza "+n}).join("|")});
+/* massas e hambúrguer: mais itens montáveis */
+MONT[2].re=/^(hambúrguer artesanal|burger artesanal|hambúrguer simples)$/i;
+MONT[MONT.length-1].re=/^(macarronada|macarrão|macarrão integral|espaguete|penne|parafuso \(fusilli\)|talharim|fettuccine|rigatoni|farfalle \(gravatinha\)|padre nosso|conchinha|cabelo de anjo)$/i;
+/* valores aproximados: regras por palavra (kcal, prot, carbo, gord em 100 g; unidade; gramas da unidade) */
+var RULES=[
+["cerveja|chopp",43,.5,3.6,0,"la",350],
+["vinho|espumante|champanhe|prosecco|sidra|saque|soju|hidromel",80,.1,3,0,"co",200],
+["cachaca|vodka|^gin$|whisky|tequila|^rum$|conhaque|absinto",230,0,0,0,"un",50],
+["licor|aperol$|campari|vermute",160,0,20,0,"un",50],
+["caipirinha|caipiroska|mojito|margarita|pina colada|negroni|moscow|cosmopolitan|martini|bloody|cuba libre|sex on|batida|gin tonica|spritz|^ice$|quentao",100,0,10,0,"co",200],
+["^agua",0,0,0,0,"co",200],
+["^cha(?! gelado)|leite com canela",2,0,.4,0,"xi",200],
+["leite morno",60,3.2,4.7,3.2,"co",200],
+["refrigerante zero",0,0,0,0,"la",350],
+["refrigerante|cha gelado|energetico|isotonico|suco de caixinha|^suco$",42,0,10.5,0,"co",200],
+["vitamina|milk-shake|achocolatado|bebida lactea|bebida de castanha",75,2.5,12,1.8,"co",200],
+["leite zero lactose",45,3.2,4.7,1.5,"co",200],["leite de coco",20,.2,2,2,"co",200],["leite de aveia",45,1,7,1.5,"co",200],["leite de arroz",47,.3,9,1,"co",200],
+["manteiga sem lactose",720,.8,0,80,"cc",5],
+["requeijao.*zero|cream cheese.*zero",250,8,3,23,"cs",30],["queijo.*zero",300,24,1,22,"fa",20],["cottage.*zero",100,12,3,4,"cs",30],["iogurte.*zero",60,4,6,2,"un",170],
+["creatina|bcaa|glutamina|beta-alanina|arginina|citrulina|taurina|l-carnitina|pre-treino|termogenico|cafeina",0,0,0,0,"cc",5],
+["dextrose|palatinose|waxy|gel de carboidrato",380,0,95,0,"cs",15],
+["proteina vegetal|proteina de soja",340,60,20,5,"cs",15],
+["colageno",350,85,0,1,"cs",10],["^tcm",830,0,0,100,"cs",13],
+["multivitaminico|vitamina [dc]$|complexo b|omega|magnesio|zinco|^ferro|calcio|coenzima|melatonina|probiotico|ashwagandha|tribulus|maca|eletrolitos|psyllium|fibras",5,0,1,0,"un",1],
+["sashimi",130,22,0,5,"fa",15],["tataki",150,22,2,6,"fa",20],["nigiri|niguiri",145,6,25,2,"un",30],
+["uramaki|hossomaki|futomaki|califo|skin roll|sushi de abacate",150,6,25,3,"un",35],["temaki",160,7,22,5,"un",110],
+["hot roll|^jow|gunkan",210,8,22,10,"un",45],["guioza|harumaki|tempura|lula empanada|camarao empanado",230,9,25,11,"un",30],
+["missoshiru",30,2,3,1,"xi",240],["sunomono",40,1,8,1,"cs",30],["edamame",120,11,9,5,"cs",20],["shimeji|shitake",80,3,6,5,"cs",25],
+["yakisoba|yakissoba|ramen|lamen|udon|yakimeshi|katsudon|sukiyaki",150,7,22,4,"pf",300],["tonkatsu|karaage",270,18,14,16,"un",100],
+["shoyu|tare|teriyaki|ponzu|molho agridoce",60,2,10,0,"cs",15],["wasabi|gengibre",30,1,6,.5,"cs",10],["gergelim",570,18,23,50,"cs",8],
+["hamburguer de (grao|lentilha|soja|cogumelos|quinoa)|hamburguer vegetal",200,9,24,7,"un",180],
+["hamburguer|burger|^x-|big mac|whopper|smash|crispy|double|cheese smash|australian|bbq|chicken (cheddar|bacon|supreme|salad)",255,13,24,12,"un",200],
+["nugget",260,15,16,16,"un",20],["chicken strips|frango empanado|frango crocante|frango frito|wings",260,18,12,16,"un",60],
+["sanduiche de frango|wrap de frango",230,13,25,8,"un",180],["hot dog|cachorro",250,10,24,12,"un",150],
+["taco|burrito|quesadilla|beirute|shawarma|kebab|submarine|^wrap",220,11,24,9,"un",200],["nachos",450,8,55,22,"xi",50],
+["onion rings|aneis de cebola",300,4,35,16,"un",15],["mandioca frita|polenta frita|batata (rustica|com cheddar)|fritas",300,4,38,15,"xi",100],
+["queijo empanado|bolinha de queijo|croquete|risole|mini pizza",290,9,25,17,"un",30],["coleslaw",150,1,10,12,"cs",30],
+["sundae|casquinha",200,3,30,8,"un",100],["molhos especiais",250,1,12,22,"cs",15],
+["espaguete|penne|parafuso|talharim|fettuccine|rigatoni|farfalle|padre nosso|conchinha|cabelo de anjo|macarrao de milho",130,4.5,26,1,"cs",30],
+["canelone|rondelli|capeletti|ravioli|tortellini|agnolotti",170,8,22,6,"un",30],["calzone|focaccia",270,10,38,9,"fa",100],
+["^torta|folhado$",330,7,30,20,"fa",80],
+["pao na chapa|pao com manteiga|pao com requeijao|pao com ovo",280,9,36,11,"un",80],
+["queijo quente|misto|bauru|americano",270,14,26,12,"un",120],["mortadela",290,12,25,16,"un",110],["joelho|enroladinho",300,9,32,15,"un",70],
+["pastel|coxinha",285,9,30,15,"un",90],["bolinho de",250,9,22,14,"un",50],
+["pao doce|carolina|sonho|cuca|rocambole|brioche|bisnaguinha",330,7,50,11,"un",50],["bolo",330,5,50,12,"fa",60],["folhado de doce",400,5,50,20,"un",60],
+["pao pao|pao com queijo",270,11,34,10,"un",90],["pao com presunto",270,13,30,10,"un",100],["pao com frango",240,13,32,6,"un",110],["pao com carne",260,13,30,9,"un",120],
+["sanduiche natural|sanduiche (caprese|de ricota)",200,10,24,7,"un",130],["tapioca recheada",200,9,28,5,"un",120],["wrap de legumes",180,6,26,5,"un",150],
+["picanha|contrafile|alcatra|maminha|fraldinha|costela|cupim|ponta de peito|ancho|chorizo",260,25,0,18,"un",100],
+["coxinha da asa|tulipa|sobrecoxa|coracao de frango",210,19,0,15,"un",70],["toscana|costelinha|panceta|lombo|pernil|carne suina",280,19,0,22,"un",100],
+["pao de alho",350,8,40,17,"un",50],["queijo coalho",310,22,3,23,"un",60],["legumes na brasa",40,1.5,8,.5,"cs",30],["maionese de batata|salpicao",160,3,14,10,"cs",40],
+["abacaxi assado|banana na brasa",70,.6,18,.1,"fa",80],["chimichurri|barbecue",100,1,18,3,"cs",15],["sal grosso|^pimenta",0,0,0,0,"cc",3],
+["peito de frango|frango (grelhado|assado|cozido|desfiado)",165,31,0,3.6,"un",100],["carne moida",210,26,0,12,"cs",30],["bife",220,27,0,12,"un",100],["carne de panela",210,28,0,11,"cs",25],
+["linguica",300,15,2,26,"un",60],["calabresa",320,15,2,28,"un",60],["figado",165,26,4,5,"un",100],["hamburguer caseiro",250,20,2,18,"un",90],
+["peixe frito",230,18,10,13,"fa",100],["peixe|tilapia|sardinha|atum|salmao|camarao",130,22,0,5,"fa",100],
+["batata cozida",86,2,20,.1,"un",100],["arroz parboilizado|arroz branco|arroz integral",130,2.5,28,.3,"cs",25],["feijao (branco|fradinho)",100,7,16,.5,"cn",80],["^soja",140,12,10,6,"cn",80],
+["tofu",145,15,3,8,"fa",50],["tempeh",190,19,9,11,"fa",50],
+["chocolate|bombom|ovo de pascoa|chocotone|panetone",530,7,58,30,"un",25],
+["wafer|biscoito|bolinho recheado|tortinha|pao de mel|cookies?$|alfajor",440,5,65,18,"un",30],
+["^bala|jujuba|pirulito|drops|pastilha",380,0,95,0,"un",5],["chiclete",250,0,65,0,"un",3],["marshmallow",320,2,80,0,"un",8],
+["maria-mole|suspiro|rapadura|bananinha",380,2,92,0,"un",20],["doce de amendoim",490,14,45,30,"un",20],["torrone",480,10,55,24,"fa",20],
+["brigadeiro em lata|doce de leite em pote|leite condensado",320,7,55,8,"cs",20],["goiabada|marmelada",270,.4,70,0,"fa",30],["pudim de caixinha",110,2,22,2,"cs",40],
+["sorvete",210,3.5,24,11,"un",60],["picole",90,0,22,0,"un",60],["acai industrializado",110,1,18,4,"xi",200],["petit suisse",130,5,20,3,"un",45],
+["mexerica|tangerina",45,.8,11,.2,"un",100],["^fruta$",60,.8,15,.2,"un",120],
+["iogurte proteico",75,10,6,1,"un",170],["iogurte com whey",90,12,8,1,"un",170],["bolacha de arroz",380,8,80,3,"un",8],["panqueca de banana",150,6,22,4,"un",60],
+["^castanhas$",600,17,20,50,"cs",15],["mix de frutas secas",380,8,60,12,"cs",15],["aveia com banana",110,3,22,1.5,"xi",150]
+];
+var RX=RULES.map(function(r){return[new RegExp(r[0],"i"),r.slice(1)]});
+var DEFC={fast:[250,12,26,11,"un",150],pizza:[270,12,28,12,"fa",110],jap:[150,7,22,4,"un",40],chur:[240,22,2,16,"un",100],massas:[150,6,25,3,"pf",250],pad:[290,9,34,13,"un",80],ind:[430,5,62,18,"un",30],sup:[5,0,1,0,"un",1],alc:[100,0,10,0,"co",200],vegP:[150,6,18,6,"pf",250],vegPr:[150,12,8,7,"fa",50],sand:[240,11,28,9,"un",100],bolos:[330,5,50,12,"fa",60],rapidos:[200,6,20,10,"cs",20],carbo:[200,6,35,4,"un",50],leves:[200,6,30,6,"un",50],oleag:[550,15,20,45,"cs",15],chas:[1,0,.2,0,"xi",200],frutas:[55,.8,13,.3,"un",120],bebidas:[45,.5,10,0,"co",200],arroz:[130,3,26,1,"cs",30],feijao:[100,7,16,.5,"cn",80],carnes:[230,24,1,14,"un",100],saladas:[25,1.5,5,.2,"cs",25],legumes:[35,1.5,7,.3,"cs",30],pratos:[150,9,14,6,"pf",250],sobrem:[180,3,30,6,"cs",40],leites:[60,3.5,5,3,"co",200],proC:[150,12,5,9,"un",100],proL:[100,8,8,4,"un",100],proP:[150,22,3,5,"un",100],gord:[500,10,15,45,"cs",15]};
+var DEFS={"pizza:Doces":[290,5,40,12,"fa",110],"pizza:Com carnes":[285,13,27,14,"fa",110],"pizza:Com queijos":[300,14,27,15,"fa",110],"pizza:Vegetarianas":[250,10,30,10,"fa",110]};
+BFC.Variados=BFC.Variados||[];
+function key(s){return nrm(s).replace(/\s*\(.*?\)\s*/g," ").replace(/\s+/g," ").trim()}
+var KM={};function kmap(){KM={};Object.keys(BFM).forEach(function(k){var a=key(k);if(!KM[a])KM[a]=k})}
+function find(name){var a=key(name);if(KM[a])return BFM[KM[a]];var ks=Object.keys(KM);for(var i=0;i<ks.length;i++)if(ks[i].indexOf(a+" ")===0)return BFM[KM[ks[i]]];return null}
+function ensure(name,cid,sec){if(BFM[name])return;var f=cid==="pizza"?null:find(name),nf;
+if(f)nf=[name].concat(f.slice(1));
+else{var nn=nrm(name),pr=null;if(cid!=="pizza")for(var i=0;i<RX.length;i++)if(RX[i][0].test(nn)){pr=RX[i][1];break}
+if(!pr)pr=DEFS[cid+":"+sec]||DEFC[cid]||[150,7,18,6,"un",100];var u={};u[pr[4]]=pr[5];nf=[name,pr[0],pr[1],pr[2],pr[3],u]}
+nf[6]="Variados";BFC.Variados.push(nf);BFM[name]=nf;KM[key(name)]=KM[key(name)]||name}
+kmap();
+Object.keys(C).forEach(function(id){C[id][2].forEach(function(s){L(s[1]).forEach(function(n){ensure(n,id,s[0])})})});
+Object.keys(T).forEach(function(k){T[k].forEach(function(p){if(p.s)p.s.forEach(function(s){L(s[1]).forEach(function(n){ensure(n,"t",s[0])})})})});
+/* filtros */
+function ok(n){var x=fl(n);if(st.f.veg&&x.meat)return false;if(st.f.lac&&x.lac)return false;if(st.f.glu&&x.gl)return false;if(st.f.vgn&&!x.vgn)return false;return true}
+function badge(n){var x=fl(n),b="";if(x.veg)b+="🌱";if(!x.lac)b+="🥛✖";if(!x.gl)b+="🌾✖";return b?'<span class="v3bd">'+b+'</span>':""}
+/* Monte o seu */
+var RAT={"p":[12,75,13],"c":[45,0,55],"q":[25,3,72],"s":[15,80,5],"x":[20,10,70],"m":[3,12,85],"r":[30,25,45],"a":[5,70,25]};
+function gr(t,i){t=nrm(t);return/^pao|base/.test(t)?"p":/^carne|proteina/.test(t)?"c":/queijo/.test(t)?"q":/salada/.test(t)?"s":/extras/.test(t)?"x":/molho|passar/.test(t)?"m":/complement/.test(t)?"a":"r"}
+function mont(n){for(var i=0;i<MONT.length;i++)if(MONT[i].re.test(n))return MONT[i];return null}
+function selOf(n,gi,m){st.sel[n]=st.sel[n]||{};if(!st.sel[n][gi])st.sel[n][gi]=m.g[gi].m?[]:[0];return st.sel[n][gi]}
+function mtot(n,m){var k=m.base[1],P=k*.12/4,Cb=k*.75/4,Fb=k*.13/9;if(!m.base[1]){P=Cb=Fb=0}var parts=[];m.g.forEach(function(g,gi){var r=RAT[gr(g.t)];selOf(n,gi,m).forEach(function(oi){var o=g.o[oi];k+=o[1];P+=o[1]*r[0]/400;Cb+=o[1]*r[1]/400;Fb+=o[1]*r[2]/900;parts.push(o[0])})});return{k:k,p:P,c:Cb,f:Fb,parts:parts}}
+function panel(n,m){var t=mtot(n,m);var gh=m.g.map(function(g,gi){var cur=selOf(n,gi,m);return'<p class="lab" style="margin:10px 0 6px">'+g.t+(g.m?' (pode marcar vários)':'')+'</p><div class="v3ch">'+g.o.map(function(o,oi){var on=cur.indexOf(oi)>=0;return'<button type="button" class="b2c1'+(on?" on":"")+'" data-v3n="'+esc(n)+'" data-v3gi="'+gi+'" data-v3oi="'+oi+'">'+esc(o[0])+' <small>'+o[1]+'</small></button>'}).join("")+'</div>'}).join("");
+return'<div class="v3mt"><b>🧩 Monte o seu: '+esc(n)+'</b>'+(m.base[0]?'<div class="mu" style="font-size:13px">Base: '+esc(m.base[0])+' • '+m.base[1]+' kcal</div>':'')+gh+'<div class="v3tt">Total aproximado: <b>'+Math.round(t.k)+' kcal</b></div><button type="button" class="btn" data-v3add="'+esc(n)+'">Adicionar à refeição</button></div>'}
+/* linhas e corpo */
+function row(n,sub){var f=BFM[n];if(!f)return"";var on=BLD.it.some(function(x){return x.f===n}),m=mont(n);
+return'<div class="b2i v3r" data-b2n="'+esc(nrm(n))+'"><button type="button" class="b2b'+(on?" on":"")+'" data-b2t="'+esc(n)+'"><span class="ck">'+(on?"✓":"")+'</span><span class="nm">'+esc(n)+'<small>'+(sub?esc(sub)+' • ':'')+Math.round(f[1])+' kcal • '+Math.round(f[2])+' g prot em 100 g</small></span></button>'+(m?'<button type="button" class="v3mb" data-v3mt="'+esc(n)+'">🧩 Montar</button>':badge(n))+'</div>'+(m&&st.open===n?panel(n,m):"")}
+function secs(secs,first){var o=first;return secs.map(function(s){var it=L(s[1]).filter(function(n){return BFM[n]&&ok(n)});if(!it.length)return"";var h='<details class="v3d"'+(o?" open":"")+'><summary>'+esc(s[0]||"Alimentos")+'<small>'+it.length+'</small></summary><div class="b2l">'+it.map(function(n){return row(n)}).join("")+'</div></details>';o=false;return h}).join("")||'<p class="mu">Nenhum alimento com esses filtros nesta categoria.</p>'}
+function outro(){return'<button type="button" class="b2o" data-b2o="v3">✍️ Outro (escrever)</button>'+(BLD2.outro==="v3"?'<div class="b2f"><label>Nome do que você comeu</label><input id="b2on" placeholder="Ex.: pão de batata"><label>Quantidade (como preferir)</label><input id="b2oq" placeholder="Ex.: 2 fatias, 1 concha, 150 g"><label>Calorias (kcal), se souber</label><input id="b2ok" type="number" inputmode="decimal" placeholder="Opcional"><label>Proteína (g), se souber</label><input id="b2op" type="number" inputmode="decimal" placeholder="Opcional"><button type="button" class="btn" id="b2oa">Adicionar à refeição</button></div>':"")}
+function mealKey(tp){return M[tp]?tp:tp==="Lanche"?"Lanche da tarde":"Almoço"}
+function body(){
+if(st.q.trim().length>1){var q=nrm(st.q.trim()),seen={},out=[];Object.keys(C).forEach(function(id){C[id][2].forEach(function(s){L(s[1]).forEach(function(n){if(BFM[n]&&nrm(n).indexOf(q)>=0&&ok(n)&&!seen[n]){seen[n]=1;out.push([n,C[id][0]+" "+C[id][1]])}})})});
+return'<p class="mu">'+out.length+' resultado(s) em todas as categorias</p><div class="b2l">'+out.slice(0,60).map(function(o){return row(o[0],o[1])}).join("")+'</div>'+outro()}
+if(st.mode==="type"){var tk=Object.keys(T);if(!T[st.type])st.type=tk[0];var ss=[];T[st.type].forEach(function(p){if(p.c){var cc=C[p.c];cc[2].forEach(function(s){ss.push([cc[2].length>1?s[0]:cc[1],s[1]])})}else ss=ss.concat(p.s)});return secs(ss,true)+outro()}
+var main=M[mealKey(b2tp())];if(!C[st.cat]||(main.indexOf(st.cat)<0&&OTH.indexOf(st.cat)<0))st.cat=main[0];var c=C[st.cat];return secs(c[2],true)+outro()}
+function chips(){if(st.mode==="type"){var tk=Object.keys(T);if(!T[st.type])st.type=tk[0];return'<div class="v3ch">'+tk.map(function(k){return'<button type="button" class="b2c1'+(k===st.type?" on":"")+'" data-v3t="'+esc(k)+'">'+esc(k)+'</button>'}).join("")+'</div>'}
+var main=M[mealKey(b2tp())],oth=OTH.filter(function(k){return main.indexOf(k)<0});if(!C[st.cat]||(main.indexOf(st.cat)<0&&OTH.indexOf(st.cat)<0))st.cat=main[0];
+var b=function(k){return'<button type="button" class="b2c1'+(k===st.cat?" on":"")+'" data-v3c="'+k+'">'+C[k][0]+' '+esc(C[k][1])+'</button>'};
+return'<div class="v3ch">'+main.map(b).join("")+'</div><label style="margin-top:10px">Outras opções (qualquer refeição)</label><div class="v3ch">'+oth.map(b).join("")+'</div>'}
+function summary(){var cu=BLD.it.map(function(x,i){if(x.x)return'<div class="v3s"><span class="t">'+esc(x.n)+(+x.k?'':' <span class="mu">(calorias não informadas)</span>')+'</span><div class="mbs">'+mbox(+x.k,+x.p,+x.c,+x.gd)+'</div><button class="x" data-b2x="'+i+'" aria-label="Remover">✕</button></div>';
+var f=BFM[x.f];if(!f)return"";var us=Object.keys(f[5]).concat(["g"]);return'<div class="v3s"><span class="t">'+esc(x.f)+'</span><div class="b2q"><input type="number" step="any" inputmode="decimal" data-b2q="'+i+'" value="'+(Math.round(x.q*100)/100)+'"><select data-b2u="'+i+'">'+us.map(function(u){return'<option value="'+u+'"'+(u===x.u?" selected":"")+'>'+(UL[u]||[u])[1]+'</option>'}).join("")+'</select></div><button class="x" data-b2x="'+i+'" aria-label="Remover">✕</button></div>'}).join("");
+var t=bTot(BLD.it);return'<div class="b2x"><b>🍽️ Resumo da refeição ('+BLD.it.length+(BLD.it.length===1?" item":" itens")+')</b>'+(cu||'<p class="mu" style="margin:4px 0">Marque os alimentos acima. Depois coloque a quantidade de cada um aqui.</p>')+'<div id="b2tot"><div class="mbs">'+mbox(t.k,t.p,t.c,t.f)+'</div></div></div>'}
+function card(d){var tp=b2tp();if(!BLD.h)BLD.h=bNow();
+var tg=BLD.target!=null&&d&&d.meals&&d.meals[BLD.target]?d.meals[BLD.target]:null;if(!tg)BLD.target=null;
+var h=(tg?'<div class="card" style="background:var(--ac2);margin:0 0 8px"><b>Adicionando em: '+esc(tg.t)+(tg.h?' • '+esc(tg.h):'')+'</b> <button type="button" class="x" id="b2cx" style="font-size:15px">cancelar</button></div>':'<label>Horário da refeição</label><input type="time" id="b2h" value="'+BLD.h+'">');
+h+='<label style="margin-top:10px">2. Como quer escolher?</label><div class="v3ch"><button type="button" class="b2c1'+(st.mode==="meal"?" on":"")+'" data-v3m="meal">Por refeição</button><button type="button" class="b2c1'+(st.mode==="type"?" on":"")+'" data-v3m="type">Por tipo de comida</button></div>';
+h+='<label style="margin-top:10px">Filtros (opcional)</label><div class="v3ch">'+Object.keys(FLN).map(function(k){return'<button type="button" class="b2c1'+(st.f[k]?" on":"")+'" data-v3f="'+k+'">'+FLN[k]+'</button>'}).join("")+'</div>';
+h+='<input id="v3s" placeholder="🔍 Buscar alimento (ex.: sushi, pizza, creatina)" value="'+esc(st.q)+'" style="margin-top:10px">';
+h+='<label style="margin-top:10px">3. Categoria</label>'+chips()+'<label style="margin-top:10px">4. Marque o que você comeu</label><div id="v3body">'+body()+'</div>';
+h+=summary();
+h+='<button class="btn" id="b2sv"'+(BLD.it.length?'':' disabled')+'>'+(BLD.target!=null?"Adicionar à refeição":"Salvar refeição")+'</button><button class="btn" id="b2cl" style="background:var(--card);color:var(--tx);border:1px solid var(--bd)">Limpar tudo</button>';return h}
+document.addEventListener("click",function(e){var v=document.getElementById("v");if(!v||!v.contains(e.target))return;var t=e.target.closest&&e.target.closest("[data-v3m],[data-v3f],[data-v3c],[data-v3t],[data-v3mt],[data-v3gi],[data-v3add]");if(!t)return;var d=t.dataset;
+if(d.v3m)st.mode=d.v3m;
+if(d.v3f)st.f[d.v3f]=!st.f[d.v3f];
+if(d.v3c)st.cat=d.v3c;
+if(d.v3t)st.type=d.v3t;
+if(d.v3mt)st.open=st.open===d.v3mt?"":d.v3mt;
+if(d.v3gi!==undefined){var n=d.v3n,m=mont(n),gi=+d.v3gi,oi=+d.v3oi,cur=selOf(n,gi,m),i=cur.indexOf(oi);if(m.g[gi].m){if(i>=0)cur.splice(i,1);else cur.push(oi)}else st.sel[n][gi]=[oi]}
+if(d.v3add){var n2=d.v3add,m2=mont(n2),r=mtot(n2,m2);BLD.it.push({x:1,n:n2+(r.parts.length?" ("+r.parts.join(", ")+")":""),k:Math.round(r.k),p:Math.round(r.p*10)/10,c:Math.round(r.c*10)/10,gd:Math.round(r.f*10)/10});delete st.sel[n2];st.open=""}
+render()});
+document.addEventListener("input",function(e){var el=e.target;if(el&&el.id==="v3s"){st.q=el.value;var b=document.getElementById("v3body");if(b)b.innerHTML=body()}});
+var st2=document.createElement("style");st2.textContent=".v3ch{display:flex;flex-wrap:wrap;gap:6px}.v3ch .b2c1{text-align:left}.v3ch small{opacity:.7;font-weight:500;margin-left:2px}.v3r{display:flex;align-items:center;gap:6px}.v3r .b2b{flex:1;min-width:0}.v3bd{font-size:11px;letter-spacing:1px;white-space:nowrap}.v3mb{border:1.5px solid var(--ac);background:var(--ac2);color:var(--ac);border-radius:99px;padding:7px 10px;font:inherit;font-size:13px;font-weight:700;white-space:nowrap}.v3mt{background:var(--card);border:2px solid var(--ac);border-radius:14px;padding:10px;margin:2px 0 8px}.v3mt>b{display:block;color:var(--tt);margin-bottom:2px}.v3tt{margin:10px 0 6px;padding:8px 10px;background:var(--ac2);border-radius:10px}.v3d{border:1px solid var(--bd);border-radius:12px;margin-top:8px;background:var(--card)}.v3d>summary{padding:10px 12px;font-weight:700;color:var(--ac);list-style:none;display:flex;justify-content:space-between;gap:8px;cursor:pointer}.v3d>summary::-webkit-details-marker{display:none}.v3d>summary::after{content:'▾';color:var(--mu)}.v3d[open]>summary::after{content:'▴'}.v3d>summary small{margin-left:auto;color:var(--mu);font-weight:500}.v3d .b2l{padding:0 10px 4px}.v3s{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--bd);padding:8px 0}.v3s .t{flex:1 1 140px;min-width:0;color:var(--tt)}";document.head.appendChild(st2);
+return{card:card,C:C,M:M,T:T,ensure:ensure,fl:fl,st:st};
+})();
+function bld2Card(d){return V3.card(d)}
 </script>
 <script>
 (function(){
@@ -1361,7 +1610,7 @@ function onboard(edit){OB={i:0,edit:!!edit,P:JSON.parse(JSON.stringify(S.profile
 
 function route(u){clearInterval(pt);ME=u;if(!u){stop();login();return}
 if(!u.emailVerified){verify(u);return}
-var em=(u.email||"").toLowerCase();ADM=(em===ADMIN);UID=u.uid;
+var em=(u.email||"").toLowerCase();ADM=(em===ADMIN);window.IS_ADM=ADM;UID=u.uid;
 fs.doc("liberados/"+em).get().then(function(s){LIB=s.exists?s.data():null;try{localStorage.setItem("treino_lib_"+UID,JSON.stringify(LIB||{}))}catch(e){}decide(u)}).catch(function(e){var c=null;try{c=JSON.parse(localStorage.getItem("treino_lib_"+UID)||"null")}catch(x){}
 if(e&&(e.code==="unavailable"||e.code==="deadline-exceeded"||/network|offline/i.test(e.message||""))&&c&&(ADM||(c.ativo&&+c.ateMs>Date.now()))){LIB=c;begin(u);return}oops(e)})}
 function ok(){return ADM||(LIB&&LIB.ativo&&+LIB.ateMs>Date.now())}
