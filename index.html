@@ -328,7 +328,7 @@ if(!l){r._u=u;S.days[k]=r;SYNC.last[k]=dj(r);ch=true;return}
 if(dj(l)===dj(r)){l._u=Math.max(l._u||0,u);SYNC.last[k]=dj(l);return}
 if(l._u&&u){if(u>l._u){r._u=u;S.days[k]=r;SYNC.last[k]=dj(r);ch=true}}
 else{var m=mergeDay(l,r);m._u=Date.now();S.days[k]=m;ch=true}});
-var ms=await db.doc("m/main").get();if(ms.exists){var o2=ms.data()||{},r2;try{r2=JSON.parse(o2.j)}catch(e){r2=null}if(r2){var mu=+o2.u||0,pre=JSON.stringify(metaOf());mergeState(S,{days:{},body:r2.body,tests:r2.tests});Object.keys(r2).forEach(function(k){if(/^seeded/.test(k))S[k]=S[k]||r2[k]});if(mu>(+S._mu||0)){["start","bar","vmax","nutMode","profile","prog","wkp","barOk","hist","hdis","kov","spOn","z2r"].forEach(function(k){if(r2[k]!==undefined)S[k]=r2[k]});S._mu=mu}if(JSON.stringify(metaOf())!==pre)ch=true}}
+var ms=await db.doc("m/main").get();if(ms.exists){var o2=ms.data()||{},r2;try{r2=JSON.parse(o2.j)}catch(e){r2=null}if(r2){var mu=+o2.u||0,pre=JSON.stringify(metaOf());mergeState(S,{days:{},body:r2.body,tests:r2.tests});Object.keys(r2).forEach(function(k){if(/^seeded/.test(k))S[k]=S[k]||r2[k]});if(mu>(+S._mu||0)){["start","bar","vmax","nutMode","profile","prog","wkp","barOk","hist","hdis","kov","spOn","z2r","barx","pw","pwSkip","pwOff"].forEach(function(k){if(r2[k]!==undefined)S[k]=r2[k]});S._mu=mu}if(JSON.stringify(metaOf())!==pre)ch=true}}
 if(cleanWatch())ch=true;SYNC.ready=true;if(fixAll())ch=true;if(ch){FL="Dados sincronizados com a sua conta.";try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}if(!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()}
 await syncPush()}catch(e){SYNC.msg="Não consegui sincronizar agora ("+(e&&e.code||"erro")+"). Os dados continuam salvos neste aparelho.";if(fixAll())render()}}
 function syncInit(){if(!(window.claude&&claude.use)){if(fixAll())render();return}claude.use("db").then(function(db){if(!db){if(fixAll())render();return}SYNC.db=db;syncPull().then(function(){document.addEventListener("visibilitychange",function(){if(!document.hidden&&SYNC.ready)syncPull()})})}).catch(function(){if(fixAll())render()})}
@@ -348,7 +348,7 @@ if(!l){r._u=u;S.days[k]=r;ch=true;return}
 if(dj(l)===dj(r)){l._u=Math.max(l._u||0,u);return}
 if(l._u&&u){if(u>l._u){r._u=u;S.days[k]=r;ch=true}}
 else{var m=mergeDay(l,r);m._u=Date.now();S.days[k]=m;ch=true}});
-if(o.m&&o.m.j){var r2;try{r2=JSON.parse(o.m.j)}catch(e){r2=null}if(r2){var mu=+o.m.u||0,pre=JSON.stringify(metaOf());mergeState(S,{days:{},body:r2.body,tests:r2.tests});Object.keys(r2).forEach(function(k){if(/^seeded/.test(k))S[k]=S[k]||r2[k]});if(mu>(+S._mu||0)){["start","bar","vmax","nutMode","profile","prog","wkp","barOk","hist","hdis","kov","spOn","z2r"].forEach(function(k){if(r2[k]!==undefined)S[k]=r2[k]});S._mu=mu}if(JSON.stringify(metaOf())!==pre)ch=true}}
+if(o.m&&o.m.j){var r2;try{r2=JSON.parse(o.m.j)}catch(e){r2=null}if(r2){var mu=+o.m.u||0,pre=JSON.stringify(metaOf());mergeState(S,{days:{},body:r2.body,tests:r2.tests});Object.keys(r2).forEach(function(k){if(/^seeded/.test(k))S[k]=S[k]||r2[k]});if(mu>(+S._mu||0)){["start","bar","vmax","nutMode","profile","prog","wkp","barOk","hist","hdis","kov","spOn","z2r","barx","pw","pwSkip","pwOff"].forEach(function(k){if(r2[k]!==undefined)S[k]=r2[k]});S._mu=mu}if(JSON.stringify(metaOf())!==pre)ch=true}}
 return ch}
 async function ghPull(){if(!GH.cfg||GH.busy)return;GH.busy=true;try{var r=await fetch(ghUrl(),{headers:ghHdr(),cache:"no-store"}),ch=false;GH.lastJ="";
 if(r.status===404){GH.sha=""}else if(r.ok){var j=await r.json(),txt;GH.sha=j.sha;if(j.content&&j.encoding!=="none")txt=b64d(j.content);else{var r3=await fetch(ghUrl(),{headers:ghHdr("application/vnd.github.raw+json"),cache:"no-store"});if(!r3.ok)throw {code:r3.status};txt=await r3.text()}var o=JSON.parse(txt);GH.lastJ=ghCanon(o);ch=ghApply(o)}else throw {code:r.status};
@@ -1237,12 +1237,12 @@ h.onclick=function(){sg.hidden=!sg.hidden;h.classList.toggle("open",!sg.hidden)}
 function uiAll(){try{uiFolds();uiGuia();uiPick()}catch(e){}}
 var AN={g:"Perna",x:"",n:""};
 function anCard(d){var gr=["Perna","Braço","Core","Potência","Condicionamento","Outros"],ls=(typeof G!=="undefined"?G:[]).filter(function(x){return x.g===AN.g&&!x.alt}),sel=AN.x&&AN.x!=="__o"?ls.filter(function(x){return x.n===AN.x})[0]:null;
-var h='<h2>✍️ Anotar exercício feito</h2><div class="card"><label>1. Grupo</label><div class="seg">'+gr.map(function(g){return'<button type="button" class="'+(AN.g===g?"on":"")+'" data-rt="ang" data-a="'+g+'">'+g+'</button>'}).join("")+'</div>';
+var h='<h2>✍️ Fiz um exercício que não estava no roteiro</h2><div class="card"><p class="mu" style="margin:0 0 8px;line-height:1.5">Use só se o exercício não aparece no seu roteiro, nem na troca. Por exemplo, um exercício que você fez por conta ou que alguém indicou. Os exercícios do roteiro você marca direto nos cards acima.</p><label>1. Grupo</label><div class="seg">'+gr.map(function(g){return'<button type="button" class="'+(AN.g===g?"on":"")+'" data-rt="ang" data-a="'+g+'">'+g+'</button>'}).join("")+'</div>';
 if(AN.g!=="Outros"){h+='<label>2. Exercício</label><select id="anx"><option value="">Escolher…</option>'+ls.map(function(x){return'<option value="'+esc(x.n)+'"'+(AN.x===x.n?" selected":"")+'>'+esc(x.n)+'</option>'}).join("")+'<option value="__o"'+(AN.x==="__o"?" selected":"")+'>✍️ Outro exercício (escrever)</option></select>'}
 if(AN.g==="Outros"||AN.x==="__o")h+='<label>Nome do exercício</label><input id="ann" placeholder="Ex.: subida no caixote" value="'+esc(AN.n||"")+'">';
 if(sel)h+='<p class="mu" style="margin:6px 0">Sugestão: '+sel.s+' séries de '+sel.a+' a '+sel.b+' repetições'+(sel.lt?'. Carga de teste '+sel.l0+' kg, meta '+sel.lt+' kg.':'. Peso do corpo.')+'</p>';
 if(sel)h+=exPic(sel.n);
-h+='<label>3. Séries</label><input id="ans" type="number" inputmode="numeric" value="3"><label>Repetições</label><input id="anr" type="number" inputmode="numeric" value="'+(sel?sel.a:10)+'"><label>Carga (kg)</label><input id="anl" type="number" inputmode="decimal" step="0.5" value="'+(sel&&sel.l0?sel.l0:0)+'"><button class="btn" id="anb">Adicionar ao treino do dia</button><p class="mu" id="anm" style="margin:6px 0 0"></p></div>';return h}
+h+='<label>3. Séries</label><input id="ans" type="number" inputmode="numeric" value="3"><label>Repetições</label><input id="anr" type="number" inputmode="numeric" value="'+(sel?sel.a:10)+'"><label>Carga (kg)</label><input id="anl" type="number" inputmode="decimal" step="0.5" value="'+(sel&&sel.l0?sel.l0:0)+'"><button class="btn" id="anb">Adicionar ao treino de hoje</button><p class="mu" id="anm" style="margin:6px 0 0"></p></div>';return h}
 function anBind(d){var x=document.getElementById("anx"),b=document.getElementById("anb");if(x)x.onchange=function(){AN.x=x.value;AN.n="";render()};var nn=document.getElementById("ann");if(nn)nn.oninput=function(){AN.n=nn.value};
 if(b)b.onclick=function(){var nome=(AN.g==="Outros"||AN.x==="__o")?String((document.getElementById("ann")||{}).value||"").trim():AN.x,m=document.getElementById("anm");if(!nome){m.textContent="Escolha ou escreva o exercício.";return}
 var s=document.getElementById("ans").value||3,r=document.getElementById("anr").value||10,l=document.getElementById("anl").value||0;d.ex=(d.ex||[]).filter(function(q){return q.n!==nome});d.ex.push({n:nome,s:s,r:r,l:l});AN.x="";AN.n="";save();render()}}
@@ -1711,17 +1711,17 @@ if(EXPH.indexOf(k)>=0)h+='<img loading="lazy" decoding="async" src="ex/'+k+'.jpg
 if(EXVID[k])h+='<video controls playsinline preload="none" src="ex/'+k+'.mp4" style="width:100%;border-radius:10px;margin:6px 0"></video>';else h+='<p class="mu exv">▶ Vídeo explicativo curto em breve.</p>';
 h+=exTags(n)+'<p style="margin:8px 0 2px"><b>Como fazer</b></p><ol>'+I[1].map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ol><p style="margin:6px 0 2px"><b>Erro comum:</b> '+esc(I[2])+'</p><p style="margin:2px 0"><b>Carga para começar:</b> '+esc(exLoad(n))+"</p></div></details>";return h}
 document.addEventListener("toggle",function(ev){var d=ev.target;if(d&&d.getAttribute&&d.getAttribute("data-exo"))EXO[d.getAttribute("data-exo")]=d.open},true);
-function exBase(e){return Math.max(1,Math.min(4,+e.s||3))}
-function exTot(R,i,e){var b=exBase(e),x=Math.max(0,Math.min(4-b,+((R.xs||{})[i])||0));return b+x}
+function exBase(e){return Math.max(1,Math.min(3,+e.s||3))}
+function exTot(R,i,e){var x=+((R.xs||{})[i])||0;return x>0?4:3}
 function exHead(e,ld){var k=exKey(e.n),has=k&&EXI[k],ph=k&&EXPH.indexOf(k)>=0,
 cu=e.u==="seg"?e.a+"–"+e.b+" s":e.u==="corpo"?(e.l||e.a)+" reps":e.a+"–"+e.b+" reps";
 var pic=ph?'<img src="ex/'+k+'.jpg" alt="" loading="lazy" decoding="async" onerror="exFb(this)">':'<span class="exz">🏋</span>';
 var h='<div class="exh"><div class="exp"'+(has?' data-exk="'+k+'" role="button" tabindex="0" aria-label="Ver como fazer"':'')+'>'+pic+(has?'<i>▶</i>':'')+'</div><div><b class="exn">'+esc(e.n)+'</b>'+(has?'<small>▶ Toque para ver o vídeo de como fazer</small>':'<small>Foto em breve</small>')+'</div></div>';
 return h+'<div class="exi"><div class="exch"><span>'+e.s+' séries</span><span>'+cu+'</span>'+'</div>'}
 function exSer(i,e){var R=rtD(day()),base=exBase(e),n=exTot(R,i,e),A=(R_sr()[i]||[]),p=S.prog&&S.prog[e.n],lu=p&&p.lu!=null&&p.lu!==""?"Última vez: "+p.lu+" kg"+(p.lr?" × "+p.lr:""):"";
-var h='<div class="exs"><p class="mu" style="margin:0 0 4px"><b style="color:var(--tt)">Minha carga hoje</b>'+(lu?" · "+esc(lu):"")+'</p><p class="exrec">Recomendado: '+base+' séries. Se aguentar, faça até 4.</p><div class="ser"><b>Série</b><b>Carga (kg)</b><b>Reps</b>';
-for(var j=0;j<n;j++){var s=A[j]||{},kv=s.k!=null?s.k:e.l,au=(j>0&&!s.uk)?" au":"";h+="<span>"+(j+1)+(j>=base?'<small class="exop">opcional</small>':"")+'</span><input data-sk="'+i+"|"+j+'" inputmode="decimal" value="'+esc(kv)+'" class="'+au.trim()+(j>=base?" op":"")+'" aria-label="Carga da série '+(j+1)+'"><input data-sr="'+i+"|"+j+'" inputmode="numeric" value="'+esc(s.r!=null?s.r:"")+'" placeholder="'+e.a+"-"+e.b+'" class="'+((j>0&&!s.ur)?"au":"")+(j>=base?" op":"")+'" aria-label="Repetições da série '+(j+1)+'">'}
-h+='</div>';if(n<4)h+='<button class="exadd" data-rt="xs" data-a="'+i+'">+ Série '+(n+1)+'<small>Opcional: só se você ainda aguentar</small></button>';
+var h='<div class="exs"><p class="mu" style="margin:0 0 4px"><b style="color:var(--tt)">Minha carga hoje</b>'+(lu?" · "+esc(lu):"")+'</p><p class="exrec">'+(base<3?'Hoje o app sugeriu <b>'+base+' séries</b>. A série 3 fica salva: faça se quiser.':'Faça <b>3 séries</b>. Se ainda aguentar, adicione a 4ª.')+'</p><div class="ser"><b>Série</b><b>Carga (kg)</b><b>Reps</b>';
+for(var j=0;j<n;j++){var s=A[j]||{},kv=s.k!=null?s.k:e.l,au=(j>0&&!s.uk)?" au":"";h+="<span>"+(j+1)+(j>=base?'<small class="exop">'+(j<3?'opcional hoje':'opcional')+'</small>':"")+'</span><input data-sk="'+i+"|"+j+'" inputmode="decimal" value="'+esc(kv)+'" class="'+au.trim()+(j>=base?" op":"")+'" aria-label="Carga da série '+(j+1)+'"><input data-sr="'+i+"|"+j+'" inputmode="numeric" value="'+esc(s.r!=null?s.r:"")+'" placeholder="'+e.a+"-"+e.b+'" class="'+((j>0&&!s.ur)?"au":"")+(j>=base?" op":"")+'" aria-label="Repetições da série '+(j+1)+'">'}
+h+='</div>';if(n<4)h+='<button class="exadd" data-rt="xs" data-a="'+i+'">+ Adicionar a '+(n+1)+'ª série<small>Opcional: só se você ainda aguentar</small></button>';
 return h+'<p class="mu" style="margin:4px 0 0;font-size:12px">Digite a série 1 e as outras se preenchem iguais. Mude a que quiser.</p></div>'}
 function R_sr(){var R=rtD(day());R.sr=R.sr||{};return R.sr}
 
@@ -1861,7 +1861,7 @@ if(a==="keep"&&h){S.hdis=S.hdis||{};S.hdis[nrm(nm)]=h.l;save();render();return}
 if(a==="save"){var inp=[].slice.call(document.querySelectorAll("input[data-gci]")).filter(function(i){return i.dataset.gci===nm})[0],v=inp?parseFloat(String(inp.value).replace(",",".")):NaN;if(!(v>0)){if(inp){inp.style.borderColor="#e0485f";inp.placeholder="Digite um número"}return}
 S.hist=S.hist||{};S.hist[nrm(nm)]={l:v,r:"",d:iso(new Date()),n:nm,m:1};if(S.hdis)delete S.hdis[nrm(nm)];if(it){S.prog=S.prog||{};var q2=S.prog[it[0]]||(S.prog[it[0]]={n:0,dor:0});q2.l=v;q2.q=1}save();render()}},true);
 /* barra */
-function barKg(){return S.barOk?(+S.bar||10):null}
+function barKg(e){S.barx=S.barx||{};if(e&&S.barx[e.n]>0)return +S.barx[e.n];return null}
 function plts(per){var P=[20,15,10,5,2.5,1.25],o=[],r=per;P.forEach(function(p){while(r>=p-1e-9){o.push(p);r=Math.round((r-p)*100)/100}});return{o:o,rest:r}}
 function exToday(e){var R=rtD(day()),isB=e.eq==="barra"&&e.u==="total",h='<div class="exo" style="margin:6px 0 8px;padding:10px 12px;border-radius:12px;background:var(--ac2)"><div class="mu" style="font-size:12.5px;margin:0;color:var(--ac)"><b>Faça hoje</b></div>';
 var pl=e.u==="corpo"?e.s+' séries de '+(e.l||e.a)+' repetições':e.u==="seg"?e.s+' séries de '+(e.l||e.a)+' segundos':e.s+' séries de '+e.a+' a '+e.b+' repetições';
@@ -1869,12 +1869,14 @@ h+='<div style="font-size:18px;font-weight:800;margin:2px 0">'+pl+'</div>';
 if(e.u==="corpo"||e.u==="seg")return h+'<div class="mu" style="font-size:13px;margin:2px 0 0">Sem carga: use o peso do corpo.</div></div>';
 var ld=e.u==="halter"?fk(e.l)+' kg em cada halter':e.u==="maq"?fk(e.l)+' kg na máquina':fk(e.l)+' kg no total';
 h+='<div style="font-size:16px;margin:2px 0">Carga: <b>'+ld+'</b>'+(e.first?' <span class="mu" style="font-size:12.5px">('+(rtDisc()?'para descobrir':'de teste')+')</span>':'')+'</div>';
-if(isB){var b=barKg();
-var fb0=(R.plan||[]).filter(function(q){return q.eq==="barra"&&q.u==="total"})[0];if(b==null&&fb0&&fb0!==e)h+='<div class="mu" style="font-size:13px;margin:6px 0 0">Responda o peso da barra no primeiro exercício com barra, acima.</div>';else if(b==null){h+='<div style="border-top:1px solid var(--bd);margin-top:8px;padding-top:8px"><b style="font-size:14.5px">Quanto pesa a barra da sua academia?</b><p class="mu" style="margin:3px 0 6px;font-size:12.5px">Uso isso para calcular quanto colocar de cada lado. Fica salvo e você não precisa responder de novo.</p><div style="display:flex;flex-wrap:wrap;gap:6px">'+["10","15","20"].map(function(v){return'<button type="button" data-rt="barra" data-a="'+v+'" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:9px 14px;font:inherit;font-size:14px">'+v+' kg</button>'}).join("")+'<button type="button" data-rt="barra" data-a="o" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:9px 14px;font:inherit;font-size:14px">Outro</button></div>'+(R.bo?'<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="baro" type="text" inputmode="decimal" placeholder="Ex.: 12" style="flex:1;min-width:0"><span>kg</span><button class="btn" data-rt="baros" style="margin:0;width:auto;padding:10px 16px">Salvar</button></div>':'')+'<p class="mu" style="margin:6px 0 0;font-size:12px">Não sabe? A barra olímpica tem 20 kg. Barras mais curtas de academia comum costumam ter 10 ou 15 kg.</p></div>'}
-else{var per=(e.l-b)/2;h+='<div style="font-size:13.5px;color:var(--ac);margin-top:4px">✓ <b>Já calculei com o peso da barra</b> ('+fk(b)+' kg)</div>';
+if(isB){var ix=(R.plan||[]).indexOf(e),b=barKg(e),cb=function(v,on){return'<button type="button" data-rt="barra" data-a="'+v+'|'+ix+'" style="border:1px solid '+(on?'var(--ac)':'var(--bd)')+';background:'+(on?'var(--ac)':'var(--card)')+';color:'+(on?'#fff':'var(--tx)')+';border-radius:99px;padding:9px 14px;font:inherit;font-size:14px">'+(v==="o"?"Outra":v+" kg")+'</button>'};
+h+='<div style="border-top:1px solid var(--bd);margin-top:8px;padding-top:8px"><b style="font-size:14.5px">Qual barra você vai usar neste exercício?</b><p class="mu" style="margin:3px 0 6px;font-size:12.5px">Cada exercício pode ter uma barra diferente (reta, curta, barra W). O app lembra a sua escolha.</p><div style="display:flex;flex-wrap:wrap;gap:6px">'+["10","15","20"].map(function(v){return cb(v,b===+v)}).join("")+cb("o",b!=null&&[10,15,20].indexOf(b)<0)+'</div>';
+if(R.bo===ix)h+='<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="baro" type="text" inputmode="decimal" placeholder="Ex.: 12" style="flex:1;min-width:0"><span>kg</span><button class="btn" data-rt="baros" data-a="'+ix+'" style="margin:0;width:auto;padding:10px 16px">Salvar</button></div>';
+if(b==null)h+='<p class="mu" style="margin:6px 0 0;font-size:12px">Não sabe? A barra olímpica tem 20 kg. Barras de academia comum costumam ter 10 ou 15 kg.</p>';
+else{var per=(e.l-b)/2;h+='<div style="font-size:13.5px;color:var(--ac);margin-top:8px">✓ <b>Já calculei com o peso da barra</b> ('+fk(b)+' kg)</div>';
 if(per<=0)h+='<div class="mu" style="font-size:13px;margin:4px 0 0">Essa carga é só a barra. Use a barra ('+fk(b)+' kg), sem discos.</div>';
-else{var q=plts(per);h+='<div style="font-size:14px;margin-top:4px">Monte assim: barra de '+fk(b)+' kg + <b>'+fk(per)+' kg de cada lado</b>'+(q.o.length&&q.rest<1e-9?' <span class="mu" style="font-size:12.5px">(discos de '+q.o.map(fk).join(" + ")+')</span>':'')+'.</div>'}
-h+='<div class="mu" style="font-size:12px;margin-top:4px"><u data-rt="barq" style="cursor:pointer">Mudar o peso da barra</u></div>'}}
+else{var q=plts(per);h+='<div style="font-size:14px;margin-top:4px">Monte assim: barra de '+fk(b)+' kg + <b>'+fk(per)+' kg de cada lado</b>'+(q.o.length&&q.rest<1e-9?' <span class="mu" style="font-size:12.5px">(discos de '+q.o.map(fk).join(" + ")+')</span>':'')+'.</div>'}}
+h+='</div>'}
 return h+'</div>'}
 /* mudar o treino de hoje */
 function chKn(k){return k==="rest"?"Descanso":k==="jogo"?"Jogo":(RT_KN[k]||"Treino")}
@@ -1901,13 +1903,32 @@ if(a==="chgj"){chSet(R,d,"jogo");go();return true}
 if(a==="chgr2"){var t=new Date(cur+"T12:00:00");t.setDate(t.getDate()+1);var tk=iso(t);S.kov=S.kov||{};S.kov[tk]=k0;R.kovd=tk;chSet(R,d,"rest");go();return true}
 if(a==="chgs"){R.leve=true;R.chg=false;if(R.plan){R.plan=rtGen(P,k0,true,R.dor);R.fb={};R.fo=-1}go();return true}
 if(a==="chgb"){if(R.kovd&&S.kov)delete S.kov[R.kovd];R.kovd=null;var o=R.orig;R.orig=null;R.kind=o;R.plan=null;R.ci=false;R.s=[0,0,0,0,0,0];R.o=0;d.type=rtTypeOf(o);go();return true}
-if(a==="barra"){if(x==="o"){R.bo=true;go();return true}S.bar=+x;S.barOk=true;R.bo=false;go();return true}
-if(a==="baros"){var i=document.getElementById("baro"),v=i?parseFloat(String(i.value).replace(",",".")):NaN;if(!(v>0)){if(i)i.style.borderColor="#e0485f";return true}S.bar=v;S.barOk=true;R.bo=false;go();return true}
-if(a==="barq"){S.barOk=false;go();return true}
+var bp=String(x).split("|"),bi=+bp[1],be=(R.plan||[])[bi];
+if(a==="barra"){if(!be)return true;if(bp[0]==="o"){R.bo=bi;go();return true}S.barx=S.barx||{};S.barx[be.n]=+bp[0];S.bar=+bp[0];S.barOk=true;R.bo=-1;go();return true}
+if(a==="baros"){var i=document.getElementById("baro"),v=i?parseFloat(String(i.value).replace(",",".")):NaN;if(!(v>0)){if(i)i.style.borderColor="#e0485f";return true}if(be){S.barx=S.barx||{};S.barx[be.n]=v}S.bar=v;S.barOk=true;R.bo=-1;go();return true}
 return false}
 var rtKind0=rtKind;rtKind=function(P,dt){if(S.kov&&S.kov[dt])return S.kov[dt];return rtKind0(P,dt)};
 UI_WHY.unshift([/Observações do dia/i,"Anote como foi o dia, o que sentiu ou o que mudou."]);
 var rtMeta0=rtMeta;rtMeta=function(it){var m=rtMeta0(it),q=S.prog&&S.prog[it[0]];if(m&&q&&q.l!=null&&q.l>=m)m=rtRound(q.l*1.1,it[5]);return m};
+/* ===== v49: peso diário ===== */
+function pwNum(v){var n=parseFloat(String(v).replace(",","."));return n>20&&n<400?Math.round(n*10)/10:NaN}
+function pwF(n){return String(n).replace(".",",")}
+function pwAvg(){var ks=Object.keys(S.pw||{}).sort(),t=new Date(cur+"T12:00:00"),a=[];ks.forEach(function(k){var df=(t-new Date(k+"T12:00:00"))/864e5;if(df>=0&&df<7)a.push(S.pw[k])});return a.length?Math.round(a.reduce(function(s,x){return s+x},0)/a.length*10)/10:null}
+function pwCard(){S.pw=S.pw||{};S.pwSkip=S.pwSkip||{};
+if(S.pwOff)return'<p class="mu" style="margin:0 0 8px;font-size:12.5px">Peso diário desligado. <u data-pw="on" style="cursor:pointer;color:var(--ac)">Ligar de novo</u></p>';
+var t=new Date(cur+"T12:00:00");t.setDate(t.getDate()-1);var y=S.pw[iso(t)],td=S.pw[cur],av=pwAvg();
+if(S.pwSkip[cur]&&td==null)return"";
+return'<div class="card"><b>⚖️ Peso de hoje</b> <span class="mu" style="font-size:12px">(opcional)</span><p class="mu" style="margin:4px 0 6px;font-size:12.5px;line-height:1.45">Só se você tiver balança em casa. Pese de manhã, em jejum, depois do banheiro.</p>'+
+'<div style="display:flex;gap:8px;align-items:center"><input id="pwi" type="text" inputmode="decimal" placeholder="Ex.: 62,0" value="'+(td!=null?pwF(td):"")+'" style="flex:1;min-width:0"><span>kg</span><button class="btn" data-pw="save" style="margin:0;width:auto;padding:10px 16px">'+(td!=null?"Atualizar":"Salvar")+'</button></div><p class="mu" id="pwm" style="margin:6px 0 0;font-size:12.5px"></p>'+
+'<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px" class="mu"><span>'+(y!=null?"Ontem: "+pwF(y)+" kg":"Ontem: sem registro")+'</span><span>'+(av!=null?"Média da semana: "+pwF(av)+" kg":"")+'</span></div>'+
+'<p class="mu" style="margin:6px 0 0;font-size:12px;line-height:1.45">O peso muda até 1 kg de um dia para o outro por água e comida. Olhe a média da semana, não o número do dia.</p>'+
+'<p class="mu" style="margin:6px 0 0;font-size:12.5px"><u data-pw="skip" style="cursor:pointer;color:var(--ac)">Hoje não vou pesar</u> · <u data-pw="off" style="cursor:pointer">Desligar este card</u></p></div>'}
+document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-pw]");if(!t)return;var a=t.dataset.pw;S.pw=S.pw||{};S.pwSkip=S.pwSkip||{};
+if(a==="save"){var i=document.getElementById("pwi"),v=i?pwNum(i.value):NaN,m=document.getElementById("pwm");if(isNaN(v)){if(m){m.style.color="#e0485f";m.textContent="Digite o peso em kg, por exemplo 62,0."}return}S.pw[cur]=v;save();render();return}
+if(a==="skip"){S.pwSkip[cur]=1;save();render();return}
+if(a==="off"){S.pwOff=1;save();render();return}
+if(a==="on"){S.pwOff=0;save();render()}});
+var rtCard1=rtCard;rtCard=function(d){var h='';try{h=pwCard()}catch(e){}return h+rtCard1(d)};
 </script>
 <script>
 (function(){
@@ -1954,7 +1975,7 @@ function msgForm(back){show('<h2 class="gh">Mensagem</h2><p class="mu">Pedido de
 $("gb").onclick=function(){var t=$("gx").value.trim();if(!t){msg("gm","Escreva a mensagem.");return}busy("gb",true);fs.collection("mensagens").add({email:ME.email.toLowerCase(),texto:t.slice(0,500),em:Date.now(),lido:false}).then(function(){msg("gm","Mensagem enviada.",true);$("gx").value="";busy("gb",false)}).catch(function(x){msg("gm",errTxt(x));busy("gb",false)})};
 $("gs").onclick=function(){if(back)back();else hide()}}
 
-var EXC=["Nenhum","Nenhuma","Ninguém","Nunca fiz","Não pratico","Prefiro não fazer cardio"];
+var EXC=["Nenhum","Nenhuma","Ninguém","Nunca fiz","Não pratico","Prefiro não fazer cardio","Prefiro não responder"];
 function has(P,k,v){return(P[k]||[]).indexOf(v)>=0}
 function any(P,k){return(P[k]||[]).some(function(x){return EXC.indexOf(x)<0})}
 var STEPS=[
@@ -2012,10 +2033,19 @@ var STEPS=[
 {t:"Sono, água e estresse",f:[
  {k:"sono",l:"Sono por noite",ty:"one",o:["Menos de 6 h","6 a 7 h","7 a 8 h","Mais de 8 h"]},
  {k:"sonoQ",l:"Qualidade do sono",ty:"one",o:["Ruim","Regular","Boa"]},
+ {k:"sonoDif",l:"Tem dificuldade para dormir?",ty:"one",o:["Não, durmo bem","Demoro para dormir","Acordo várias vezes","Durmo menos de 6 h"],h:"Dormir mal pede treino mais leve e mais descanso. O app ajusta quando você avisar que dormiu pouco."},
  {k:"agua",l:"Água por dia",ty:"one",o:["Menos de 1 L","1 a 2 L","2 a 3 L","Mais de 3 L"]},
  {k:"estresse",l:"Nível de estresse",ty:"one",o:["Baixo","Médio","Alto"]},
+ {k:"fuma",l:"Você fuma? (opcional)",ty:"one",o:["Não","Às vezes","Todo dia","Parei","Prefiro não responder"],h:"Cigarro, vape ou narguilé. Afeta o fôlego e a recuperação. Ninguém vê, nem a administradora."},
+ {k:"alcool",l:"Você bebe álcool? (opcional)",ty:"one",o:["Não","Raramente","Fim de semana","Quase todo dia","Prefiro não responder"],h:"Afeta sono, hidratação e recuperação do músculo."},
+ {k:"subst",l:"Usa outras substâncias? (opcional)",ty:"one",o:["Não","Sim","Prefiro não responder"],h:"Só para o app tomar cuidado. Ninguém vê."},
+ {k:"remedio",l:"Usa remédio controlado? (opcional)",ty:"one",o:["Não","Sim","Prefiro não responder"],h:"Alguns remédios mudam o esforço e o coração. Se sim, converse com seu médico antes de treinar forte."},
  {k:"energia",l:"Energia no dia a dia",ty:"one",o:["Baixa","Média","Alta"]},
  {k:"ciclo",l:"Ciclo menstrual (opcional)",ty:"one",o:["Regular","Irregular","Uso contraceptivo","Menopausa","Prefiro não informar"],s:function(P){return P.sexo!=="Masculino"},h:"Só serve para ajustar a expectativa de energia. Ninguém vê, nem a administradora."}]},
+{t:"Família e expectativas",i:"Tudo aqui é opcional e fica só na sua conta. O app não faz diagnóstico: usa para ajustar o treino com mais cuidado.",f:[
+ {k:"histFam",l:"Histórico na família (pais ou irmãos)",ty:"multi",o:["Doença do coração","Diabetes","Pressão alta","Obesidade","Nenhum","Prefiro não responder"]},
+ {k:"motivo",l:"Por que você quer usar o app?",ty:"multi",o:["Perder gordura","Ganhar massa","Saúde","Desempenho no esporte","Voltar de lesão"]},
+ {k:"expect",l:"O que você espera em 3 meses? (escreva)",ty:"text",h:"Exemplo: ficar mais forte e ter mais fôlego no jogo."}]},
 {t:"Objetivo e alimentação",f:[
  {k:"objetivo",l:"Objetivos (pode marcar mais de um)",ty:"multi",o:["Perder gordura","Ganhar massa","Recomposição","Saúde e disposição","Desempenho no esporte"]},
  {k:"refeicoes",l:"Refeições por dia",ty:"one",o:["3","4","5","6"]},
