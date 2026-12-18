@@ -213,7 +213,7 @@ details.fold[open]>summary::after{opacity:1}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<h1>Meu Treino <small id="ver" style="font-size:11px;font-weight:400;opacity:.6">v65</small></h1><div id="ubar"></div>
+<h1>Meu Treino <small id="ver" style="font-size:11px;font-weight:400;opacity:.6">v66</small></h1><div id="ubar"></div>
 <div class="tabs"><button id="t0" class="on">Hoje</button><button id="t4">Esteira e caminhada</button><button id="t5">Nutrição</button><button id="t1">Guia</button><button id="t2">Evolução</button><button id="t3">Dias</button></div>
 <div id="v"></div>
 <div id="tm" style="display:none"><span id="tt"></span><span><button data-tm="60">60</button><button data-tm="90">90</button><button data-tm="120">2 min</button><button data-tm="x" aria-label="Parar">✕</button></span></div>
@@ -2156,6 +2156,7 @@ return'<details class="xpl" data-deo="'+k+'" style="margin-top:12px"'+(DEO[k]?" 
 +deF(k,d,"pw","⚖️ Peso do dia (kg)",pw==null?"":String(pw).replace(".",","),"62,0","Só se você se pesou nesse dia.")
 +'<div style="margin-top:12px"><b>Exercícios</b>'+(ex||'<p class="mu" style="margin:4px 0 0;font-size:14px">Nenhum exercício neste dia.</p>')+'<div style="margin-top:10px"><label for="dea_n_'+k+'">Adicionar exercício</label><input type="text" id="dea_n_'+k+'" list="dea_l_'+k+'" placeholder="Nome do exercício" autocomplete="off"><datalist id="dea_l_'+k+'">'+names+'</datalist><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input type="text" id="dea_s_'+k+'" inputmode="numeric" placeholder="Séries" style="width:78px" autocomplete="off"><input type="text" id="dea_r_'+k+'" inputmode="numeric" placeholder="Reps" style="width:78px" autocomplete="off"><input type="text" id="dea_l2_'+k+'" inputmode="decimal" placeholder="Kg" style="width:78px" autocomplete="off"></div><button type="button" class="btn" data-dexa="'+k+'" style="margin-top:8px">Adicionar ao dia</button><p class="mu" id="dem_'+k+'" style="color:#b3261e;font-size:13px;margin:6px 0 0"></p></div></div>'
 +'<div style="margin-top:12px"><label for="de_note_'+k+'">📝 Anotação</label><textarea id="de_note_'+k+'" data-de="note" data-dk="'+k+'" rows="2" style="width:100%">'+esc(d.note||"")+'</textarea></div>'
++'<button type="button" class="btn" data-desave="'+k+'" style="margin-top:14px">✔ Confirmar alterações</button><p class="mu" style="font-size:12.5px;margin:6px 0 0;text-align:center">Os números já ficam salvos ao sair de cada campo. Toque aqui para confirmar tudo e fechar.</p>'
 +'</div></details>'}
 function deAdd(){var t=iso(new Date());return'<div class="card"><b>➕ Adicionar outro dia</b><p class="mu" style="margin:4px 0 8px;font-size:13px">Esqueceu de registrar um dia? Escolha a data e preencha. Dia que já existe é só aberto para editar.</p><div style="display:flex;gap:8px;align-items:center"><input type="date" id="dad" value="'+t+'" max="'+t+'" style="flex:1"><button type="button" class="btn" id="dab" style="width:auto;margin:0;padding:10px 16px">Abrir</button></div></div>'}
 function deDay(k){return S.days[k]||(S.days[k]={type:"Descanso",warm:false,mob:false,km:"",bola:"",ex:[],sp:[]})}
@@ -2248,6 +2249,12 @@ b.onclick=function(e){e.stopPropagation();var o=!S.cf[key];S.cf[key]=o?1:0;body.
 if(typeof render==="function"){var render0c=render;render=function(){var q=render0c.apply(this,arguments);try{cfold()}catch(e){}return q}}
 
 function ckTop(){if(typeof PROF!=="function"||!PROF())return"";var d=day(),R=rtD(d),P=S.profile;if(!(R.s&&R.s[0])||R.o===0)return"";var tired=rtPost(P,cur)||slTired(R)||["Sem energia","Cansada"].indexOf(R.en)>=0,leve=R.leve==null?tired:R.leve;return ckCard(R,P,R.kind||rtKind(P,cur),leve,tired,R.agua||0,rtGoal())}
+
+/* v66: confirmar alterações do dia */
+function deToast(m){var t=document.getElementById("detoast");if(!t){t=document.createElement("div");t.id="detoast";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#12906b;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;z-index:99999;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:90%;text-align:center";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2500)}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-desave]");if(!b)return;var k=b.dataset.desave,box=b.closest("details");if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+if(box)[].slice.call(box.querySelectorAll("[data-de],[data-dex]")).forEach(function(x){x.dispatchEvent(new Event("change",{bubbles:true}))});
+save();DEO[k]=false;render();deToast("✓ Alterações salvas")});
 </script>
 <script>
 (function(){
