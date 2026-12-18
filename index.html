@@ -213,7 +213,7 @@ details.fold[open]>summary::after{opacity:1}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<h1>Meu Treino <small id="ver" style="font-size:11px;font-weight:400;opacity:.6">v66</small></h1><div id="ubar"></div>
+<h1>Meu Treino <small id="ver" style="font-size:11px;font-weight:400;opacity:.6">v67</small></h1><div id="ubar"></div>
 <div class="tabs"><button id="t0" class="on">Hoje</button><button id="t4">Esteira e caminhada</button><button id="t5">Nutrição</button><button id="t1">Guia</button><button id="t2">Evolução</button><button id="t3">Dias</button></div>
 <div id="v"></div>
 <div id="tm" style="display:none"><span id="tt"></span><span><button data-tm="60">60</button><button data-tm="90">90</button><button data-tm="120">2 min</button><button data-tm="x" aria-label="Parar">✕</button></span></div>
@@ -894,12 +894,12 @@ function shareBtn(p){return '<button class="btn" data-shgo="'+p+'" style="backgr
 function bindShareGo(){document.querySelectorAll("[data-shgo]").forEach(function(b){b.onclick=function(){SH.p=b.dataset.shgo;SH.sec=null;SH.out="";setTab(3);var e=document.getElementById("shc");if(e&&e.scrollIntoView)e.scrollIntoView()}})}
 function vDays2(){var T=iso(new Date()),st=0,i,dt,k,dd,w,keys=Object.keys(S.days).sort().reverse(),WD=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"],A={};
 for(i=0;i<60;i++){dt=new Date();dt.setDate(dt.getDate()-i);k=iso(dt);dd=S.days[k];w=dt.getDay();if(dd&&(dd.ex.length||+dd.bola>0||+dd.km>0||(dd.sp&&dd.sp.length)))st++;else if(w===0||w===6||k===T)continue;else break}
-keys.forEach(function(k){var d=S.days[k],m=mon(k),x=A[m]||(A[m]={km:0,bo:0,n:0});x.km+=+d.km||0;x.bo+=+d.bola||0;if(d.ex.length)x.n++});
+keys.forEach(function(k){var d=S.days[k],m=mon(k),x=A[m]||(A[m]={km:0,bo:0,n:0});x.km+=(typeof kmDia==='function'?kmDia(d):+d.km||0);x.bo+=+d.bola||0;if(d.ex.length)x.n++});
 var n=wk().d+1,h='<div class="stats"><div class="card stat" style="text-align:center"><b style="font-size:36px">'+st+'</b><span style="font-size:15px">'+(st===1?'dia':'dias')+' seguidos treinando</span></div><div class="card stat" style="text-align:center"><b style="font-size:36px">'+(n>=1&&n<=30?n:'—')+'</b><span style="font-size:15px">dia das férias (de 30)</span></div></div>';
 h+='<div class="card"><label>Início do plano</label><input type="date" id="st" value="'+(S.start||"2026-12-07")+'"><p class="mu" style="margin:6px 0 0">Fim de semana de folga não quebra a sequência.</p></div>';
 h+=deAdd();var last="";keys.forEach(function(k){var d=S.days[k],p=k.split("-"),m=mon(k);
 if(m!==last){last=m;var a=A[m];h+='<h2 style="font-size:18px;margin:20px 0 4px">Semana de '+dm(m)+'</h2><p class="mu" style="font-size:15px;margin:0 0 8px">'+a.n+' treinos • '+a.km.toFixed(1)+' km • '+a.bo+' min de bola</p>'}
-var c=chip('Aquecimento '+(d.warm?'✔':'✗'),!!d.warm)+chip('Mobilidade '+(d.mob?'✔':'✗'),!!d.mob)+(d.km?chip('🏃 '+esc(d.km)+' km'):'')+(+d.bola?chip('⚽ '+esc(d.bola)+' min'):'')+(d.sono?chip('😴 '+esc(d.sono)+' h'):'')+(d.agua?chip('💧 '+esc(d.agua)+' L'):'')+(d.rpe?chip('Esforço '+esc(d.rpe)+'/10'):'')+(d.dor?chip('Dor '+esc(d.dor)+'/10'):'')+(d.fcr?chip('FC repouso '+esc(d.fcr)):'')+(d.hrv?chip('HRV '+esc(d.hrv)):'')+(d.bolaK?chip('Bola '+esc(d.bolaK)+' kcal'):'')+(d.fcm?chip('FC bola '+esc(d.fcm)+'/'+esc(d.fcx||"—")):'')+(d.kcg?chip('🔥 '+esc(d.kcg)+' kcal gastas'):'')+(d.kcc?chip('🍽 '+esc(d.kcc)+' kcal'):'')+(d.prot?chip('Proteína '+esc(d.prot)+' g'):'');
+var c=chip('Aquecimento '+(d.warm?'✔':'✗'),!!d.warm)+chip('Mobilidade '+(d.mob?'✔':'✗'),!!d.mob)+((typeof kmDia==="function"?kmDia(d):+d.km||0)>0?chip('🏃 '+String(typeof kmDia==="function"?kmDia(d):+d.km).replace(".",",")+' km'):'')+(d.passos?chip('👣 '+esc(d.passos)+' passos'):'')+(+d.bola?chip('⚽ '+esc(d.bola)+' min'):'')+(d.sono?chip('😴 '+esc(d.sono)+' h'):'')+(d.agua?chip('💧 '+esc(d.agua)+' L'):'')+(d.rpe?chip('Esforço '+esc(d.rpe)+'/10'):'')+(d.dor?chip('Dor '+esc(d.dor)+'/10'):'')+(d.fcr?chip('FC repouso '+esc(d.fcr)):'')+(d.hrv?chip('HRV '+esc(d.hrv)):'')+(d.bolaK?chip('Bola '+esc(d.bolaK)+' kcal'):'')+(d.fcm?chip('FC bola '+esc(d.fcm)+'/'+esc(d.fcx||"—")):'')+(d.kcg?chip('🔥 '+esc(d.kcg)+' kcal gastas'):'')+(d.kcc?chip('🍽 '+esc(d.kcc)+' kcal'):'')+(d.prot?chip('Proteína '+esc(d.prot)+' g'):'');
 var ex=d.ex.length?'<div style="margin-top:12px;font-weight:800;font-size:16px">Exercícios ('+d.ex.length+')</div><ol style="margin:4px 0 0;padding-left:24px">'+d.ex.map(function(e){return '<li style="margin:8px 0;font-size:17px"><b>'+esc(e.n)+'</b><br><span class="mu" style="font-size:15px">'+esc(e.s)+' séries x '+esc(e.r)+' reps • '+esc(e.l)+' kg</span>'+exPic(e.n)+'</li>'}).join("")+'</ol>':'';
 var sp=(d.sp&&d.sp.length)?'<div style="margin-top:12px;font-weight:800;font-size:16px">Sprints e acelerações</div>'+d.sp.map(function(s){return '<div style="font-size:17px;margin:6px 0"><b>'+esc(s.t)+'</b> • '+esc(s.r)+' x '+esc(s.m)+' m • pausa '+esc(s.p)+' s</div>'}).join(""):'';
 var wt=tirDay(d)+wch(d)+phs(k);h+='<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:20px;font-weight:800">'+WD[new Date(+p[0],+p[1]-1,+p[2]).getDay()]+', '+dm(k)+'</div><span class="tag" style="font-size:14px;margin-top:4px">'+dtag(d,k)+'</span></div><button class="btn" data-o="'+k+'" style="width:auto;margin:0;padding:10px 18px">Abrir</button></div><div>'+c+'</div>'+ex+sp+wt+dedit(d,k)+(d.note?'<div class="mu" style="margin-top:10px;font-size:15px">📝 '+esc(d.note)+'</div>':'')+(!d.ex.length&&!(d.sp&&d.sp.length)?'<div class="mu" style="margin-top:8px;font-size:15px">Sem exercícios registrados.</div>':'')+'</div>'});
@@ -2255,6 +2255,9 @@ function deToast(m){var t=document.getElementById("detoast");if(!t){t=document.c
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-desave]");if(!b)return;var k=b.dataset.desave,box=b.closest("details");if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
 if(box)[].slice.call(box.querySelectorAll("[data-de],[data-dex]")).forEach(function(x){x.dispatchEvent(new Event("change",{bubbles:true}))});
 save();DEO[k]=false;render();deToast("✓ Alterações salvas")});
+
+/* v67: km do dia (Dias) soma corrida, cardio, relógio e distância total */
+function kmDia(d){if(!d)return 0;var a=+d.km||0,b=parseFloat(String(d.dist||"").replace(",","."))||0,c=typeof dayKm==="function"?dayKm(d):a,w=typeof wKm==="function"?wKm(d):0;return Math.round(Math.max(a,b,c,w)*100)/100}
 </script>
 <script>
 (function(){
