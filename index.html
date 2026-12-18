@@ -213,7 +213,7 @@ details.fold[open]>summary::after{opacity:1}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<h1>Meu Treino <small id="ver" style="font-size:11px;font-weight:400;opacity:.6">v71</small></h1><div id="ubar"></div>
+<h1>Meu Treino <small id="ver" style="font-size:11px;font-weight:400;opacity:.6">v72</small></h1><div id="ubar"></div>
 <div class="tabs"><button id="t0" class="on">Hoje</button><button id="t4">Esteira e caminhada</button><button id="t5">Nutrição</button><button id="t1">Guia</button><button id="t2">Evolução</button><button id="t3">Dias</button></div>
 <div id="v"></div>
 <div id="tm" style="display:none"><span id="tt"></span><span><button data-tm="60">60</button><button data-tm="90">90</button><button data-tm="120">2 min</button><button data-tm="x" aria-label="Parar">✕</button></span></div>
@@ -2162,7 +2162,7 @@ return'<details class="xpl" data-deo="'+k+'" style="margin-top:12px"'+(DEO[k]?" 
 +'<div style="margin-top:12px"><label for="de_note_'+k+'">📝 Anotação</label><textarea id="de_note_'+k+'" data-de="note" data-dk="'+k+'" rows="2" style="width:100%">'+esc(d.note||"")+'</textarea></div>'
 +'<button type="button" class="btn" data-desave="'+k+'" style="margin-top:14px">✔ Confirmar alterações</button><p class="mu" style="font-size:12.5px;margin:6px 0 0;text-align:center">Os números já ficam salvos ao sair de cada campo. Toque aqui para confirmar tudo e fechar.</p>'
 +'</div></details>'}
-function deAdd(){var t=iso(new Date());return'<div class="card"><b>➕ Adicionar outro dia</b><p class="mu" style="margin:4px 0 8px;font-size:13px">Esqueceu de registrar um dia? Escolha a data e preencha. Dia que já existe é só aberto para editar.</p><div style="display:flex;gap:8px;align-items:center"><input type="date" id="dad" value="'+t+'" max="'+t+'" style="flex:1"><button type="button" class="btn" id="dab" style="width:auto;margin:0;padding:10px 16px">Abrir</button></div></div>'}
+function deAdd0(){var t=iso(new Date());return'<div class="card"><b>➕ Adicionar outro dia</b><p class="mu" style="margin:4px 0 8px;font-size:13px">Esqueceu de registrar um dia? Escolha a data e preencha. Dia que já existe é só aberto para editar.</p><div style="display:flex;gap:8px;align-items:center"><input type="date" id="dad" value="'+t+'" max="'+t+'" style="flex:1"><button type="button" class="btn" id="dab" style="width:auto;margin:0;padding:10px 16px">Abrir</button></div></div>'}
 function deDay(k){return S.days[k]||(S.days[k]={type:"Descanso",warm:false,mob:false,km:"",bola:"",ex:[],sp:[]})}
 document.addEventListener("change",function(e){var t=e.target;if(!t||!t.dataset)return;
 if(t.dataset.de){var k=t.dataset.dk,d=S.days[k];if(!d)return;var f=t.dataset.de;
@@ -2311,6 +2311,71 @@ pdfLoad(function(J){if(!J)return say("Não consegui carregar a ferramenta do PDF
 try{var doc=pdfRender(J,pdfData()),blob=doc.output("blob"),fn="meu-treino-"+iso(new Date())+".pdf",f=new File([blob],fn,{type:"application/pdf"});
 if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"Relatório do Meu Treino"}).then(function(){say("PDF enviado para o compartilhamento.")}).catch(function(){say("Compartilhamento cancelado. Toque em Gerar PDF para tentar de novo.")});
 else{var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},3000);say("PDF pronto. Se não baixou, procure em Arquivos > Downloads.")}}catch(er){say("Não consegui montar o PDF: "+(er&&er.message||er))}})});
+
+/* v72: Adicionar treino na aba Dias */
+var ATW={open:false,t:"",a:"",ex:[],v:{},msg:""};
+var ATT=["Perna","Braço","Costas","Peito","Ombro","Corpo todo","Corrida","Bola","Outro"],ATA=["Caminhada","Corrida","Bicicleta","Esteira","Elíptico","Natação","Futebol","Musculação","Outro"];
+function atwRead(){var g=function(i){var x=document.getElementById("atw_"+i);return x?x.value:null};["d","n","s","r","l","dur","km","kc","fc","fx","z0","z1","z2","z3","z4","ag","pa","so","rp","dr","nt"].forEach(function(i){var v=g(i);if(v!==null)ATW.v[i]=v})}
+function atwCh(list,cur,att){return'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+list.map(function(x){var on=x===cur;return'<button type="button" data-'+att+'="'+esc(x)+'" style="width:auto;margin:0;padding:8px 12px;border-radius:10px;border:1px solid '+(on?"#12906b":"var(--bd)")+';background:'+(on?"#e1f5ee":"transparent")+';color:'+(on?"#085041":"var(--tx)")+';font-weight:'+(on?"800":"500")+';font-size:15px;cursor:pointer">'+esc(x)+'</button>'}).join("")+'</div>'}
+function atwF(id,l,ph,h,mode){var v=ATW.v[id];return'<div style="margin-top:10px"><label for="atw_'+id+'">'+l+'</label><input type="text" id="atw_'+id+'" inputmode="'+(mode||"decimal")+'" value="'+esc(v==null?"":v)+'" placeholder="'+ph+'" autocomplete="off">'+(h?'<p class="mu" style="font-size:13px;margin:3px 0 0">'+h+'</p>':"")+'</div>'}
+function deAdd(){var t=iso(new Date());
+if(!ATW.open)return'<div class="card"><button type="button" class="btn" id="atwo" style="background:#12906b;color:#fff;margin:0">➕ Adicionar treino</button><p class="mu" style="margin:8px 0 0;font-size:13px">Use para lançar um treino que você tem salvo em outro lugar (caderno, outro app, relógio), em qualquer dia.</p></div>'+deAdd0();
+var V=ATW.v,names=(typeof CATX!=="undefined"?CATX:[]).map(function(x){return'<option value="'+esc(x[0])+'">'}).join("");
+var exl=ATW.ex.map(function(e,i){return'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin-top:6px"><span><b>'+esc(e.n)+'</b><br><span class="mu" style="font-size:14px">'+esc(e.s)+' × '+esc(e.r||"?")+(+e.l>0?" • "+esc(e.l)+" kg":"")+'</span></span><button type="button" class="x" data-atwx="'+i+'" aria-label="Remover">✕</button></div>'}).join("");
+var rel="";
+if(z2Hr()){rel='<div style="margin-top:16px;font-weight:800;font-size:16px">⌚ Relógio e zonas (opcional)</div><p class="mu" style="font-size:13px;margin:3px 0 0">Números do app do relógio, como o Fitness do iPhone. Preencha só o que tiver.</p><p style="margin:10px 0 0;font-weight:700">O que você fez?</p>'+atwCh(ATA,ATW.a,"atwa")
++atwF("fc","FC média (bpm)","126","Média de batimentos por minuto durante o treino.","numeric")+atwF("fx","FC máxima (bpm)","160","O batimento mais alto do treino.","numeric")+atwF("kc","Calorias ativas (kcal)","290","Calorias gastas só neste treino.","numeric")
++'<p style="margin:14px 0 0;font-weight:700">Minutos em cada zona de batimentos</p><p class="mu" style="font-size:13px;margin:3px 0 0">No treino do app Fitness, role até Zonas de frequência cardíaca. Digite minutos (8) ou minutos:segundos (7:58). Zona sem tempo fica vazia.</p>'
++[0,1,2,3,4].map(function(i){return atwF("z"+i,'<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+WZC[i]+';margin-right:6px"></i>Zona '+(i+1)+' · '+WZN[i],"0:00",WZD[i]+".","text")}).join("")}
+else rel='<p style="margin:14px 0 0;font-weight:700">O que você fez?</p>'+atwCh(ATA,ATW.a,"atwa");
+return'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">➕ Adicionar treino</b><button type="button" class="x" id="atwc" aria-label="Fechar">✕</button></div>'
++'<div style="margin-top:10px"><label for="atw_d">1. Qual dia?</label><input type="date" id="atw_d" value="'+esc(V.d||t)+'" max="'+t+'"></div>'
++'<p style="margin:14px 0 0;font-weight:700">2. Que treino foi?</p>'+atwCh(ATT,ATW.t,"atwt")
++'<p style="margin:14px 0 0;font-weight:700">3. Exercícios (carga e repetições)</p><p class="mu" style="font-size:13px;margin:3px 0 0">Escolha da lista do app ou escreva o nome. Toque em Adicionar exercício para cada um. Pode pular se foi corrida, bola ou caminhada.</p>'+exl
++'<div style="margin-top:8px"><input type="text" id="atw_n" list="atwl" value="'+esc(V.n||"")+'" placeholder="Nome do exercício" autocomplete="off"><datalist id="atwl">'+names+'</datalist></div>'
++'<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="atw_s" inputmode="numeric" value="'+esc(V.s||"")+'" placeholder="Séries" style="flex:1;min-width:0"><input type="text" id="atw_r" inputmode="numeric" value="'+esc(V.r||"")+'" placeholder="Reps" style="flex:1;min-width:0"><input type="text" id="atw_l" inputmode="decimal" value="'+esc(V.l||"")+'" placeholder="Kg" style="flex:1;min-width:0"></div>'
++'<button type="button" class="btn" id="atwx" style="margin-top:8px;background:transparent;color:var(--ac);border:1px solid var(--ac)">+ Adicionar exercício</button>'
++'<p style="margin:16px 0 0;font-weight:700">4. Dados do dia (tudo opcional)</p>'
++atwF("dur","Duração (minutos)","60","Tempo total do treino. Também aceita 39:55.","text")+atwF("km","Distância (km)","4,2","Quanto percorreu. Em musculação deixe vazio.")
++atwF("ag","Água (litros)","2","Total do dia.")+atwF("pa","Passos","9800","Total do dia.","numeric")+atwF("so","Sono (horas)","7,5","Horas da noite anterior.")
++atwF("rp","Esforço (0 a 10)","7","1 a 3 leve, 4 a 6 moderado, 7 a 8 forte, 9 a 10 máximo.","numeric")+atwF("dr","Dor (0 a 10)","0","0 é nenhuma dor.","numeric")
++rel
++'<div style="margin-top:12px"><label for="atw_nt">Observação</label><input type="text" id="atw_nt" value="'+esc(V.nt||"")+'" placeholder="Ex.: treino feito na academia do clube" autocomplete="off"></div>'
++'<p class="mu" id="atwm" style="color:#b3261e;margin:10px 0 0">'+esc(ATW.msg)+'</p><button type="button" class="btn" id="atws" style="background:#12906b;color:#fff;margin-top:6px">Salvar treino</button></div>'+deAdd0()}
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var b;
+if(t.closest("#atwo")){ATW={open:true,t:"",a:"",ex:[],v:{},msg:""};render();return}
+if(t.closest("#atwc")){ATW.open=false;render();return}
+if(b=t.closest("[data-atwt]")){atwRead();ATW.t=ATW.t===b.dataset.atwt?"":b.dataset.atwt;render();return}
+if(b=t.closest("[data-atwa]")){atwRead();ATW.a=ATW.a===b.dataset.atwa?"":b.dataset.atwa;render();return}
+if(b=t.closest("[data-atwx]")){atwRead();ATW.ex.splice(+b.dataset.atwx,1);render();return}
+if(t.closest("#atwx")){atwRead();var V=ATW.v,n=(V.n||"").trim();if(!n){ATW.msg="Escreva o nome do exercício.";render();return}
+ATW.ex.push({n:n,s:deNum(V.s,true)||"3",r:deNum(V.r,true)||"",l:deNum(V.l,true)||"0"});ATW.v.n="";ATW.v.s="";ATW.v.r="";ATW.v.l="";ATW.msg="";render();return}
+if(t.closest("#atws")){atwRead();var V=ATW.v,k=V.d||iso(new Date()),bad=function(m){ATW.msg=m;render()};
+if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return bad("Escolha o dia do treino.");
+var ex=ATW.ex.slice(),n2=(V.n||"").trim();if(n2)ex.push({n:n2,s:deNum(V.s,true)||"3",r:deNum(V.r,true)||"",l:deNum(V.l,true)||"0"});
+var dur=wsec(V.dur),zs=[0,1,2,3,4].map(function(i){return wsec(V["z"+i])}),anyZ=zs.some(function(x){return x!=null});
+if(isNaN(dur)||zs.some(function(x){return x!=null&&isNaN(x)}))return bad("Tempo inválido. Use minutos (8) ou minutos:segundos (7:58).");
+var kmS=String(V.km||"").replace(",","."),kn=parseFloat(kmS);if(kmS&&(isNaN(kn)||kn<0))return bad("Distância inválida. Digite só o número, como 4,2.");
+var rp=V.rp||"",dr=V.dr||"";if((rp&&(isNaN(+rp)||+rp>10))||(dr&&(isNaN(+dr)||+dr>10)))return bad("Esforço e dor são notas de 0 a 10.");
+var fc=V.fc||"",fx=V.fx||"",kc=V.kc||"";if(fc&&fx&&+fx<+fc)return bad("A FC máxima não pode ser menor que a FC média.");
+var zsum=zs.reduce(function(a,x){return a+(x||0)},0),hasW=z2Hr()&&(fc||fx||kc||anyZ);
+if(!(ATW.t||ATW.a||ex.length||dur||kn||V.ag||V.pa||V.so||rp||dr||hasW||V.nt))return bad("Preencha pelo menos o tipo do treino ou algum dado.");
+var d=deDay(k);d.ex=d.ex||[];
+ex.forEach(function(e){d.ex=d.ex.filter(function(q){return q.n!==e.n});d.ex.push(e)});
+var ty=ATW.t||(ATW.a&&["Corrida","Caminhada"].indexOf(ATW.a)>=0?ATW.a:"");if(ty&&(!d.type||d.type==="Descanso"||ATW.t))d.type=ty;
+if(ex.length)d.warm=d.warm||false;
+if(V.ag){var ag=parseFloat(String(V.ag).replace(",","."));if(ag>0){d.agua=ag.toFixed(2);if(d.rt)d.rt.agua=Math.round(ag/.25)}}
+if(V.pa)d.passos=String(V.pa).replace(/[^0-9]/g,"");
+if(V.so)d.sono=deNum(V.so,true);
+if(rp)d.rpe=deNum(rp,false);if(dr)d.dor=deNum(dr,false);
+if(V.nt)d.note=(d.note?d.note+" | ":"")+V.nt;
+if(kn>0){var cd=parseFloat(String(d.dist||"").replace(",","."))||0;if(kn>cd)d.dist=String(kn).replace(".",",")}
+var min=dur!=null?Math.round(dur/60):0;
+if(hasW){var w={h:"",n:ATW.a||ty||"Treino",km:kn>0?String(kn).replace(".",","):"",tm:dur!=null?wfmt(dur):(zsum?wfmt(zsum):""),kc:kc?String(Math.round(+kc)):"",fc:fc?String(Math.round(+fc)):"",fx:fx?String(Math.round(+fx)):""};
+if(rp)w.es=rp;if(anyZ)w.z=zs.map(function(x){return x||0});d.watch=d.watch||[];d.watch.push(w)}
+else if(ATW.a&&(min>0||kn>0)){d.tr=d.tr||[];d.tr.push({t:ATW.a,m:min,v:0,i:0,k:kn>0?Math.round(kn*100)/100:0,src:"manual"})}
+DEO[k]=true;ATW.open=false;ATW.msg="";save();render();
+var tt=document.createElement("div");tt.textContent="✓ Treino salvo em "+k.split("-").reverse().slice(0,2).join("/");tt.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#12906b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:99";document.body.appendChild(tt);setTimeout(function(){tt.remove()},2500);return}});
 </script>
 <script>
 (function(){
