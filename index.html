@@ -213,7 +213,7 @@ details.fold[open]>summary::after{opacity:1}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<h1>Meu Treino <small id="ver" style="font-size:11px;font-weight:400;opacity:.6">v67</small></h1><div id="ubar"></div>
+<h1>Meu Treino <small id="ver" style="font-size:11px;font-weight:400;opacity:.6">v68</small></h1><div id="ubar"></div>
 <div class="tabs"><button id="t0" class="on">Hoje</button><button id="t4">Esteira e caminhada</button><button id="t5">Nutrição</button><button id="t1">Guia</button><button id="t2">Evolução</button><button id="t3">Dias</button></div>
 <div id="v"></div>
 <div id="tm" style="display:none"><span id="tt"></span><span><button data-tm="60">60</button><button data-tm="90">90</button><button data-tm="120">2 min</button><button data-tm="x" aria-label="Parar">✕</button></span></div>
@@ -1688,7 +1688,7 @@ if(d.v3c)st.cat=d.v3c;
 if(d.v3t)st.type=d.v3t;
 if(d.v3mt)st.open=st.open===d.v3mt?"":d.v3mt;
 if(d.v3gi!==undefined){var n=d.v3n,m=mont(n),gi=+d.v3gi,oi=+d.v3oi,cur=selOf(n,gi,m),i=cur.indexOf(oi);if(m.g[gi].m){if(i>=0)cur.splice(i,1);else cur.push(oi)}else st.sel[n][gi]=[oi]}
-if(d.v3add){var n2=d.v3add,m2=mont(n2),r=mtot(n2,m2);BLD.it.push({x:1,n:n2+(r.parts.length?" ("+r.parts.join(", ")+")":""),k:Math.round(r.k),p:Math.round(r.p*10)/10,c:Math.round(r.c*10)/10,gd:Math.round(r.f*10)/10});delete st.sel[n2];st.open=""}
+if(d.v3add){var n2=d.v3add,m2=mont(n2),r=mtot(n2,m2);BLD.it=BLD.it.filter(function(x){return x.f!==n2});BLD.it.push({x:1,n:n2+(r.parts.length?" ("+r.parts.join(", ")+")":""),k:Math.round(r.k),p:Math.round(r.p*10)/10,c:Math.round(r.c*10)/10,gd:Math.round(r.f*10)/10});delete st.sel[n2];st.open=""}
 render()});
 document.addEventListener("click",function(e){var v=document.getElementById("v");if(!v||!v.contains(e.target))return;var t=e.target.closest&&e.target.closest("[data-b2s],[data-b2g],[data-b2m]");if(!t)return;var ds=t.dataset,x;
 if(ds.b2s){var a=ds.b2s.split("|");x=BLD.it[+a[0]];if(!x)return;var n=(+x.q||0)+(+a[1])*gStep(x);if(n<=0)n=gStep(x)===10?10:.5;x.q=Math.round(n*100)/100}
