@@ -213,7 +213,7 @@ details.fold[open]>summary::after{opacity:1}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<h1>Meu Treino <small id="ver" style="font-size:11px;font-weight:400;opacity:.6">v88</small></h1><div id="ubar"></div>
+<h1>Meu Treino <small id="ver" style="font-size:11px;font-weight:400;opacity:.6">v89</small></h1><div id="ubar"></div>
 <div class="tabs"><button id="t0" class="on">Hoje</button><button id="t4">Esteira e caminhada</button><button id="t5">Nutrição</button><button id="t1">Guia</button><button id="t2">Evolução</button><button id="t3">Dias</button></div>
 <div id="v"></div>
 <div id="tm" style="display:none"><span id="tt"></span><span><button data-tm="60">60</button><button data-tm="90">90</button><button data-tm="120">2 min</button><button data-tm="x" aria-label="Parar">✕</button></span></div>
@@ -1766,7 +1766,7 @@ if(!st.opi){st.opi=1;st.op[main[0]]=true}
 var ex='<div class="v3ex">Como usar: <b>toque</b> em cada grupo que tem no seu prato (arroz, feijão, carnes...). Embaixo abrem as opções. <b>Escolha</b> o que você comeu e depois ajuste a <b>quantidade</b>. A bolinha verde mostra quantos itens você já escolheu em cada grupo.</div>';
 var b=function(k){var on=!!st.op[k],cl=CCOL[k]||"#4a5568";return'<button type="button" class="v3tl'+(on?" on":"")+'" style="background:'+cl+'" data-v3c="'+k+'"><span class="v3ti">'+C[k][0]+'</span><span class="v3tn">'+esc(C[k][1])+'</span>'+(function(){var n=catCnt(k);return n?'<span class="v3bg">✓ '+n+'</span>':''})()+'</button>'};
 var all=main.concat(oth),opn=all.filter(function(k){return st.op[k]}).map(function(k){var cl=CCOL[k]||"#4a5568";return'<div class="v3ob" style="border-color:'+cl+';--cc:'+cl+'"><div class="v3oh" style="background:'+cl+'" data-v3c="'+k+'">'+C[k][0]+' '+esc(C[k][1])+' <span style="float:right">fechar ✕</span></div>'+catBody(k)+'</div>'}).join("");
-return ex+'<div class="v3tg">'+all.map(b).join("")+'</div><div class="mu" style="font-size:12px;margin-top:8px">Contorno preto = grupo aberto. Bolinha verde = itens escolhidos.</div>'+(BLD.it.length?'<div class="v3es"><b>✓ Escolhido até agora ('+BLD.it.length+'):</b> '+BLD.it.map(function(x){return esc(x.x?x.n:(BFM[x.f]||[x.f])[0])}).join(" · ")+'</div>':'')+opn}
+return (BLD.it.length?'<div class="v3es" style="margin:0 0 8px"><b>✓ Escolhido até agora ('+BLD.it.length+'):</b> '+BLD.it.map(function(x){return esc(x.x?x.n:(BFM[x.f]||[x.f])[0])}).join(" · ")+'</div>':'')+ex+'<div class="v3tg">'+all.map(b).join("")+'</div><div class="mu" style="font-size:12px;margin-top:8px">Contorno preto = grupo aberto. Bolinha verde = itens escolhidos.</div>'+opn}
 function gStep(x){return x.u==="g"?10:.5}
 function itK(x){return Math.round(bTot([x]).k)}
 
